@@ -1,0 +1,1 @@
+ALTER TABLE public.meals ADD COLUMN menu_date date NULL;
