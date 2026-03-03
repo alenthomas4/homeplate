@@ -1,7 +1,7 @@
-import { Meal, Cook, Order, PickupHub, User, CuisineType, DietaryTag } from '@/types';
+import { Meal, Cook, Order, PickupHub, User, CuisineType, DietaryTag } from '@/types/index.ts';
 
 // Import generated food images
-import enchiladasVerdesImg from '@/assets/meals/enchiladas-verdes.jpg';
+import enchiladasVerdesImg from '../assets/meals/enchiladas-verdes.jpg';
 import paneerButterMasalaImg from '@/assets/meals/paneer-butter-masala.jpg';
 import kungPaoChickenImg from '@/assets/meals/kung-pao-chicken.jpg';
 import lambShawarmaImg from '@/assets/meals/lamb-shawarma.jpg';
