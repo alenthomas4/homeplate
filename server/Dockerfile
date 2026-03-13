@@ -1,14 +1,12 @@
-FROM node:20-alpine AS build
+FROM node:20-alpine
+
 WORKDIR /app
+
 COPY package*.json ./
 RUN npm ci
-COPY . .
-RUN npm run build
 
-FROM node:20-alpine
-WORKDIR /app
-COPY --from=build /app/dist ./dist
-COPY package*.json ./
-RUN npm ci --omit=dev
+COPY . .
+
 EXPOSE 3000
-CMD ["node", "dist/index.js"]
+
+CMD ["npm", "start"]
