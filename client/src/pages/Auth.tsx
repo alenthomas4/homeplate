@@ -15,7 +15,7 @@ const titles: Record<AuthView, string> = {
 const subtitles: Record<AuthView, string> = {
   'sign-in': 'Sign in to order or manage your meals.',
   'sign-up': 'Home-cooked meals from your campus community.',
-  'forgot-password': 'No worries — we've got you covered.',
+  'forgot-password': 'No worries', 
 };
 
 export function AuthPage() {
