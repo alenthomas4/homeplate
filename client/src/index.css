@@ -1,68 +1,258 @@
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+/* HomePlate Design System
+   A warm, earthy, community-focused aesthetic
+   Colors: muted greens, warm browns, soft creams, clay orange accents
+*/
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
+@layer base {
   :root {
-    color: #213547;
-    background-color: #ffffff;
+    /* Core palette - warm, earthy, inviting */
+    --background: 36 33% 97%;
+    --foreground: 25 20% 20%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 25 20% 20%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 25 20% 20%;
+
+    /* Sage green - fresh, natural, trustworthy */
+    --primary: 95 18% 50%;
+    --primary-foreground: 36 33% 97%;
+
+    /* Warm brown - homey, comforting */
+    --secondary: 30 23% 44%;
+    --secondary-foreground: 36 33% 97%;
+
+    /* Soft cream backgrounds */
+    --muted: 36 25% 93%;
+    --muted-foreground: 25 15% 45%;
+
+    /* Clay orange - appetite, warmth, accent */
+    --accent: 18 45% 56%;
+    --accent-foreground: 36 33% 97%;
+
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 36 33% 97%;
+
+    --border: 36 20% 88%;
+    --input: 36 20% 88%;
+    --ring: 95 18% 50%;
+
+    --radius: 1rem;
+
+    /* Extended palette for HomePlate */
+    --cream: 36 33% 97%;
+    --cream-dark: 36 25% 93%;
+    --sage: 95 18% 50%;
+    --sage-light: 95 18% 70%;
+    --sage-dark: 95 20% 35%;
+    --brown: 30 23% 44%;
+    --brown-light: 30 20% 65%;
+    --brown-dark: 30 25% 30%;
+    --clay: 18 45% 56%;
+    --clay-light: 18 50% 75%;
+    --clay-dark: 18 50% 42%;
+    --forest: 140 20% 30%;
+
+    /* Shadows */
+    --shadow-soft: 0 2px 8px -2px hsl(25 20% 20% / 0.08);
+    --shadow-medium: 0 4px 16px -4px hsl(25 20% 20% / 0.12);
+    --shadow-card: 0 1px 3px hsl(25 20% 20% / 0.06), 0 4px 12px -2px hsl(25 20% 20% / 0.08);
+
+    /* Sidebar (keeping for compatibility) */
+    --sidebar-background: 36 33% 97%;
+    --sidebar-foreground: 25 20% 20%;
+    --sidebar-primary: 95 18% 50%;
+    --sidebar-primary-foreground: 36 33% 97%;
+    --sidebar-accent: 36 25% 93%;
+    --sidebar-accent-foreground: 25 20% 20%;
+    --sidebar-border: 36 20% 88%;
+    --sidebar-ring: 95 18% 50%;
   }
-  a:hover {
-    color: #747bff;
+
+  .dark {
+    --background: 25 20% 12%;
+    --foreground: 36 25% 93%;
+
+    --card: 25 18% 16%;
+    --card-foreground: 36 25% 93%;
+
+    --popover: 25 18% 16%;
+    --popover-foreground: 36 25% 93%;
+
+    --primary: 95 22% 55%;
+    --primary-foreground: 25 20% 12%;
+
+    --secondary: 30 20% 55%;
+    --secondary-foreground: 25 20% 12%;
+
+    --muted: 25 15% 22%;
+    --muted-foreground: 36 15% 65%;
+
+    --accent: 18 50% 60%;
+    --accent-foreground: 25 20% 12%;
+
+    --destructive: 0 60% 50%;
+    --destructive-foreground: 36 25% 93%;
+
+    --border: 25 15% 25%;
+    --input: 25 15% 25%;
+    --ring: 95 22% 55%;
+
+    --sidebar-background: 25 20% 12%;
+    --sidebar-foreground: 36 25% 93%;
+    --sidebar-primary: 95 22% 55%;
+    --sidebar-primary-foreground: 25 20% 12%;
+    --sidebar-accent: 25 15% 22%;
+    --sidebar-accent-foreground: 36 25% 93%;
+    --sidebar-border: 25 15% 25%;
+    --sidebar-ring: 95 22% 55%;
   }
-  button {
-    background-color: #f9f9f9;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "ss02";
+  }
+
+  /* Custom scrollbar for mobile feel */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+}
+
+@layer components {
+  /* Card styles with soft shadows */
+  .homeplate-card {
+    @apply bg-card rounded-2xl;
+    box-shadow: var(--shadow-card);
+  }
+
+  .homeplate-card-elevated {
+    @apply bg-card rounded-2xl;
+    box-shadow: var(--shadow-medium);
+  }
+
+  /* Chip/badge styles */
+  .homeplate-chip {
+    @apply inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium;
+    @apply bg-muted text-muted-foreground;
+  }
+
+  .homeplate-chip-primary {
+    @apply bg-primary/10 text-primary;
+  }
+
+  .homeplate-chip-accent {
+    @apply bg-accent/10 text-accent;
+  }
+
+  /* Verification badge */
+  .verified-badge {
+    @apply inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full;
+    @apply bg-sage-light/30 text-sage-dark;
+  }
+
+  /* Bottom navigation safe area */
+  .safe-bottom {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem);
+  }
+
+  /* Page container for mobile */
+  .page-container {
+    @apply min-h-screen pb-24;
+  }
+
+  /* Subtle texture overlay */
+  .texture-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  }
+}
+
+@layer utilities {
+  /* Smooth transitions */
+  .transition-gentle {
+    @apply transition-all duration-300 ease-out;
+  }
+
+  /* Text gradient for headings */
+  .text-gradient-warm {
+    @apply bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent;
+  }
+
+  /* Background gradients */
+  .bg-gradient-warm {
+    @apply bg-gradient-to-br from-cream to-cream-dark;
+  }
+
+  .bg-gradient-hero {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--cream)) 0%,
+      hsl(var(--sage-light) / 0.35) 40%,
+      hsl(var(--clay-light) / 0.25) 100%
+    );
+  }
+
+  .bg-gradient-cook {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--cream)) 0%,
+      hsl(var(--clay-light) / 0.35) 40%,
+      hsl(var(--clay) / 0.15) 100%
+    );
+  }
+
+  .bg-gradient-driver {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--cream)) 0%,
+      hsl(var(--brown-light) / 0.3) 40%,
+      hsl(var(--secondary) / 0.15) 100%
+    );
+  }
+
+  .bg-gradient-admin {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--cream)) 0%,
+      hsl(var(--sage) / 0.2) 40%,
+      hsl(var(--forest) / 0.15) 100%
+    );
+  }
+
+  /* Hide scrollbar utility */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }
