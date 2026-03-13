@@ -29,7 +29,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const resetFilters = () => setFilters(defaultFilters);
 
-  // Build a legacy-compatible user object from the auth profile
+  // Built a legacy-compatible user object from the auth profile
   const legacyUser = isAuthenticated && profile
     ? {
         name: profile.full_name || 'User',
