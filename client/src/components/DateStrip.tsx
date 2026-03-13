@@ -1,5 +1,5 @@
 import { format, addDays, isSameDay } from 'date-fns';
-import { cn } from '../lib/utils';
+import { cn } from '../../../server/src/lib/utils';
 
 interface DateStripProps {
   selectedDate: Date;
