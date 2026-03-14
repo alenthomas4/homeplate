@@ -1,11 +1,18 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { mockMeals } from '../../data/mockData';
-import type { TimeSlot } from '../../types';
+import type { TimeSlot, DietaryTag } from '../../types';
 
 const ALLERGEN_EMOJI: Record<string, string> = {
-  dairy: '🥛', nuts: '🌰', peanuts: '🥜', gluten: '🌾',
-  soy: '🫘', sesame: '🌻', eggs: '🥚', shellfish: '🦞', fish: '🐟',
+  dairy: '🥛',
+  nuts: '🌰',
+  peanuts: '🥜',
+  gluten: '🌾',
+  soy: '🫘',
+  sesame: '🌻',
+  eggs: '🥚',
+  shellfish: '🦞',
+  fish: '🐟',
 };
 
 export default function MealDetail() {
@@ -24,7 +31,7 @@ export default function MealDetail() {
           <p className="mt-3 font-serif text-xl font-bold text-stone-700">Meal not found</p>
           <button
             onClick={() => navigate('/')}
-            className="mt-4 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 transition"
+            className="mt-4 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700"
           >
             Back to menu
           </button>
@@ -45,12 +52,12 @@ export default function MealDetail() {
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-stone-800 transition"
+            className="flex items-center gap-1.5 text-sm font-medium text-stone-600 transition hover:text-stone-800"
           >
             ← Back
           </button>
           <span className="text-stone-300">|</span>
-          <span className="text-sm text-stone-500 truncate">{meal.name}</span>
+          <span className="truncate text-sm text-stone-500">{meal.name}</span>
         </div>
       </div>
 
@@ -71,7 +78,9 @@ export default function MealDetail() {
 
             {/* Meal info */}
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-orange-500">{meal.cuisine}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-orange-500">
+                {meal.cuisine}
+              </p>
               <h1 className="mt-1 font-serif text-3xl font-bold text-stone-800">{meal.name}</h1>
               <p className="mt-3 text-sm leading-relaxed text-stone-600">{meal.description}</p>
               <p className="mt-2 text-xs text-stone-400">{meal.portionSize}</p>
@@ -105,10 +114,15 @@ export default function MealDetail() {
             {/* Dietary tags */}
             {meal.dietaryTags.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Dietary</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                  Dietary
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  {meal.dietaryTags.map(tag => (
-                    <span key={tag} className="rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+                  {meal.dietaryTags.map((tag: DietaryTag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700"
+                    >
                       {tag}
                     </span>
                   ))}
@@ -119,10 +133,15 @@ export default function MealDetail() {
             {/* Allergens */}
             {meal.allergens.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Contains allergens</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                  Contains allergens
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  {meal.allergens.map(a => (
-                    <span key={a} className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
+                  {meal.allergens.map((a: string) => (
+                    <span
+                      key={a}
+                      className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700"
+                    >
                       {ALLERGEN_EMOJI[a] ?? '⚠️'} {a}
                     </span>
                   ))}
@@ -132,59 +151,83 @@ export default function MealDetail() {
 
             {/* Ingredients */}
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Ingredients</p>
-              <p className="text-sm text-stone-600 leading-relaxed">{meal.ingredients.join(' · ')}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                Ingredients
+              </p>
+              <p className="leading-relaxed text-sm text-stone-600">
+                {meal.ingredients.join(' · ')}
+              </p>
             </div>
 
             {/* Pickup hub */}
             <div className="rounded-xl border border-stone-200 bg-white p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">Pickup location</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                Pickup location
+              </p>
               <p className="font-semibold text-stone-800">📍 {meal.pickupHub.name}</p>
-              <p className="text-xs text-stone-500 mt-0.5">{meal.pickupHub.address}</p>
-              <p className="text-xs text-stone-400 mt-1">Open {meal.pickupHub.openTime} – {meal.pickupHub.closeTime}</p>
+              <p className="mt-0.5 text-xs text-stone-500">{meal.pickupHub.address}</p>
+              <p className="mt-1 text-xs text-stone-400">
+                Open {meal.pickupHub.openTime} – {meal.pickupHub.closeTime}
+              </p>
             </div>
           </div>
 
           {/* Right column — order panel */}
-          <div className="lg:sticky lg:top-20 self-start">
+          <div className="self-start lg:sticky lg:top-20">
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <p className="font-serif text-2xl font-bold text-stone-800">${meal.price.toFixed(2)}</p>
-              <p className="text-xs text-stone-400 mt-0.5">per portion</p>
+              <p className="font-serif text-2xl font-bold text-stone-800">
+                ${meal.price.toFixed(2)}
+              </p>
+              <p className="mt-0.5 text-xs text-stone-400">per portion</p>
 
               {/* Quantity */}
               <div className="mt-5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">Quantity</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">
+                  Quantity
+                </p>
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-600 hover:border-stone-300 transition"
-                  >−</button>
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-600 transition hover:border-stone-300"
+                  >
+                    −
+                  </button>
                   <span className="w-6 text-center font-semibold text-stone-800">{quantity}</span>
                   <button
                     onClick={() => setQuantity(q => q + 1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-600 hover:border-stone-300 transition"
-                  >+</button>
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-200 text-stone-600 transition hover:border-stone-300"
+                  >
+                    +
+                  </button>
                 </div>
               </div>
 
               {/* Slot selection */}
               <div className="mt-5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">Pickup time</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-600">
+                  Pickup time
+                </p>
                 <div className="flex flex-col gap-2">
-                  {meal.availableSlots.map(slot => (
+                  {meal.availableSlots.map((slot: TimeSlot) => (
                     <button
                       key={slot.id}
                       onClick={() => slot.available > 0 && setSelectedSlot(slot)}
                       disabled={slot.available === 0}
                       className={`flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm transition
-                        ${selectedSlot?.id === slot.id
-                          ? 'border-orange-400 bg-orange-50 text-orange-700'
-                          : slot.available === 0
-                            ? 'border-stone-100 bg-stone-50 text-stone-300 cursor-not-allowed'
-                            : 'border-stone-200 text-stone-700 hover:border-orange-200 hover:bg-orange-50/50'}`}
+                        ${
+                          selectedSlot?.id === slot.id
+                            ? 'border-orange-400 bg-orange-50 text-orange-700'
+                            : slot.available === 0
+                              ? 'cursor-not-allowed border-stone-100 bg-stone-50 text-stone-300'
+                              : 'border-stone-200 text-stone-700 hover:border-orange-200 hover:bg-orange-50/50'
+                        }`}
                     >
                       <span className="font-medium">{slot.time}</span>
-                      <span className={`text-xs ${slot.available <= 2 ? 'text-red-500' : 'text-stone-400'}`}>
+                      <span
+                        className={`text-xs ${
+                          slot.available <= 2 ? 'text-red-500' : 'text-stone-400'
+                        }`}
+                      >
                         {slot.available === 0 ? 'Full' : `${slot.available} left`}
                       </span>
                     </button>
@@ -196,12 +239,14 @@ export default function MealDetail() {
               <div className="mt-5 border-t border-stone-100 pt-4">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-stone-500">Total</span>
-                  <span className="font-bold text-stone-800">${(meal.price * quantity).toFixed(2)}</span>
+                  <span className="font-bold text-stone-800">
+                    ${(meal.price * quantity).toFixed(2)}
+                  </span>
                 </div>
                 <button
                   onClick={handleOrder}
                   disabled={!selectedSlot}
-                  className="mt-4 w-full rounded-xl bg-orange-600 py-3 text-sm font-semibold text-white shadow-sm shadow-orange-200 transition hover:bg-orange-700 hover:-translate-y-px active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
+                  className="mt-4 w-full rounded-xl bg-orange-600 py-3 text-sm font-semibold text-white shadow-sm shadow-orange-200 transition hover:-translate-y-px hover:bg-orange-700 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
                 >
                   {selectedSlot ? 'Proceed to checkout' : 'Select a time slot'}
                 </button>

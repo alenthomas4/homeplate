@@ -3,16 +3,28 @@ import { useNavigate } from 'react-router-dom';
 import { mockMeals, mockPickupHubs, cuisineTypes, dietaryTags } from '../../data/mockData';
 import type { Meal, FilterState, CuisineType, DietaryTag } from '../../types';
 
-const DIETARY_EMOJI: Record<DietaryTag, string> = {
-  vegetarian: '🥦',
-  vegan: '🌱',
-  'vegan-option': '🌿',
-  halal: '☪️',
-  kosher: '✡️',
-  'gluten-free': '🌾',
-  'dairy-free': '🥛',
-  'nut-free': '🥜',
-};
+function getDietaryEmoji(tag: DietaryTag): string {
+  switch (tag) {
+    case 'vegetarian':
+      return '🥦';
+    case 'vegan':
+      return '🌱';
+    case 'vegan-option':
+      return '🌿';
+    case 'halal':
+      return '☪️';
+    case 'kosher':
+      return '✡️';
+    case 'gluten-free':
+      return '🌾';
+    case 'dairy-free':
+      return '🥛';
+    case 'nut-free':
+      return '🥜';
+    default:
+      return '🍽️';
+  }
+}
 
 function MealCard({ meal, onClick }: { meal: Meal; onClick: () => void }) {
   const totalSlots = meal.availableSlots.reduce((sum, s) => sum + s.available, 0);
@@ -68,13 +80,19 @@ function MealCard({ meal, onClick }: { meal: Meal; onClick: () => void }) {
         </div>
 
         {/* Footer */}
-        <div className="mt-auto flex items-center justify-between pt-2 border-t border-stone-100">
+        <div className="mt-auto flex items-center justify-between border-t border-stone-100 pt-2">
           <div className="flex gap-1">
             {meal.dietaryTags.slice(0, 3).map(tag => (
-              <span key={tag} title={tag} className="text-sm">{DIETARY_EMOJI[tag]}</span>
+              <span key={tag} title={tag} className="text-sm">
+                {getDietaryEmoji(tag)}
+              </span>
             ))}
           </div>
-          <span className={`text-[10px] font-medium ${totalSlots <= 3 ? 'text-red-500' : 'text-stone-400'}`}>
+          <span
+            className={`text-[10px] font-medium ${
+              totalSlots <= 3 ? 'text-red-500' : 'text-stone-400'
+            }`}
+          >
             {totalSlots === 0 ? 'Sold out' : `${totalSlots} slots left`}
           </span>
         </div>
@@ -114,12 +132,30 @@ export default function Home() {
 
   const filtered = useMemo(() => {
     return mockMeals.filter(meal => {
-      if (search && !meal.name.toLowerCase().includes(search.toLowerCase()) &&
-          !meal.cook.name.toLowerCase().includes(search.toLowerCase()) &&
-          !meal.cuisine.toLowerCase().includes(search.toLowerCase())) return false;
-      if (filters.cuisines.length && !filters.cuisines.includes(meal.cuisine)) return false;
-      if (filters.dietary.length && !filters.dietary.every(d => meal.dietaryTags.includes(d))) return false;
-      if (filters.hub && meal.pickupHub.id !== filters.hub) return false;
+      if (
+        search &&
+        !meal.name.toLowerCase().includes(search.toLowerCase()) &&
+        !meal.cook.name.toLowerCase().includes(search.toLowerCase()) &&
+        !meal.cuisine.toLowerCase().includes(search.toLowerCase())
+      ) {
+        return false;
+      }
+
+      if (filters.cuisines.length && !filters.cuisines.includes(meal.cuisine)) {
+        return false;
+      }
+
+      if (
+        filters.dietary.length &&
+        !filters.dietary.every(d => meal.dietaryTags.includes(d))
+      ) {
+        return false;
+      }
+
+      if (filters.hub && meal.pickupHub.id !== filters.hub) {
+        return false;
+      }
+
       return true;
     });
   }, [search, filters]);
@@ -138,14 +174,16 @@ export default function Home() {
           </div>
 
           {/* Search */}
-          <div className="relative flex-1 max-w-md">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">🔍</span>
+          <div className="relative max-w-md flex-1">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-stone-400">
+              🔍
+            </span>
             <input
               type="text"
               placeholder="Search meals, cooks, cuisines…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pl-9 pr-4 text-sm text-stone-800 placeholder:text-stone-400 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 transition"
+              className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pl-9 pr-4 text-sm text-stone-800 placeholder:text-stone-400 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
             />
           </div>
 
@@ -153,9 +191,11 @@ export default function Home() {
           <button
             onClick={() => setShowFilters(v => !v)}
             className={`relative flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-medium transition
-              ${showFilters || activeFilterCount > 0
-                ? 'border-orange-400 bg-orange-50 text-orange-700'
-                : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'}`}
+              ${
+                showFilters || activeFilterCount > 0
+                  ? 'border-orange-400 bg-orange-50 text-orange-700'
+                  : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
+              }`}
           >
             <span>⚙</span> Filters
             {activeFilterCount > 0 && (
@@ -167,7 +207,7 @@ export default function Home() {
 
           <button
             onClick={() => navigate('/orders')}
-            className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-600 hover:border-stone-300 transition"
+            className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-600 transition hover:border-stone-300"
           >
             My Orders
           </button>
@@ -179,16 +219,20 @@ export default function Home() {
             <div className="mx-auto max-w-6xl space-y-4">
               {/* Cuisines */}
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Cuisine</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                  Cuisine
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {cuisineTypes.map(c => (
                     <button
                       key={c}
                       onClick={() => toggleCuisine(c)}
                       className={`rounded-full border px-3 py-1 text-xs font-medium transition
-                        ${filters.cuisines.includes(c)
-                          ? 'border-orange-400 bg-orange-50 text-orange-700'
-                          : 'border-stone-200 text-stone-600 hover:border-orange-200'}`}
+                        ${
+                          filters.cuisines.includes(c)
+                            ? 'border-orange-400 bg-orange-50 text-orange-700'
+                            : 'border-stone-200 text-stone-600 hover:border-orange-200'
+                        }`}
                     >
                       {c}
                     </button>
@@ -198,18 +242,22 @@ export default function Home() {
 
               {/* Dietary */}
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Dietary</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                  Dietary
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {dietaryTags.map(d => (
                     <button
                       key={d}
                       onClick={() => toggleDietary(d)}
                       className={`rounded-full border px-3 py-1 text-xs font-medium transition
-                        ${filters.dietary.includes(d)
-                          ? 'border-orange-400 bg-orange-50 text-orange-700'
-                          : 'border-stone-200 text-stone-600 hover:border-orange-200'}`}
+                        ${
+                          filters.dietary.includes(d)
+                            ? 'border-orange-400 bg-orange-50 text-orange-700'
+                            : 'border-stone-200 text-stone-600 hover:border-orange-200'
+                        }`}
                     >
-                      {DIETARY_EMOJI[d]} {d}
+                      {getDietaryEmoji(d)} {d}
                     </button>
                   ))}
                 </div>
@@ -217,14 +265,18 @@ export default function Home() {
 
               {/* Hubs */}
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Pickup Hub</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                  Pickup Hub
+                </p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setFilters(prev => ({ ...prev, hub: null }))}
                     className={`rounded-full border px-3 py-1 text-xs font-medium transition
-                      ${!filters.hub
-                        ? 'border-orange-400 bg-orange-50 text-orange-700'
-                        : 'border-stone-200 text-stone-600 hover:border-orange-200'}`}
+                      ${
+                        !filters.hub
+                          ? 'border-orange-400 bg-orange-50 text-orange-700'
+                          : 'border-stone-200 text-stone-600 hover:border-orange-200'
+                      }`}
                   >
                     All hubs
                   </button>
@@ -233,9 +285,11 @@ export default function Home() {
                       key={hub.id}
                       onClick={() => setFilters(prev => ({ ...prev, hub: hub.id }))}
                       className={`rounded-full border px-3 py-1 text-xs font-medium transition
-                        ${filters.hub === hub.id
-                          ? 'border-orange-400 bg-orange-50 text-orange-700'
-                          : 'border-stone-200 text-stone-600 hover:border-orange-200'}`}
+                        ${
+                          filters.hub === hub.id
+                            ? 'border-orange-400 bg-orange-50 text-orange-700'
+                            : 'border-stone-200 text-stone-600 hover:border-orange-200'
+                        }`}
                     >
                       📍 {hub.name}
                     </button>
@@ -245,8 +299,10 @@ export default function Home() {
 
               {activeFilterCount > 0 && (
                 <button
-                  onClick={() => setFilters({ cuisines: [], dietary: [], allergens: [], hub: null })}
-                  className="text-xs font-medium text-red-500 hover:text-red-600 transition"
+                  onClick={() =>
+                    setFilters({ cuisines: [], dietary: [], allergens: [], hub: null })
+                  }
+                  className="text-xs font-medium text-red-500 transition hover:text-red-600"
                 >
                   Clear all filters
                 </button>
@@ -260,9 +316,7 @@ export default function Home() {
       <main className="mx-auto max-w-6xl px-4 py-8">
         {/* Hero line */}
         <div className="mb-8">
-          <h1 className="font-serif text-3xl font-bold text-stone-800">
-            Today's meals
-          </h1>
+          <h1 className="font-serif text-3xl font-bold text-stone-800">Today's meals</h1>
           <p className="mt-1 text-sm text-stone-500">
             {filtered.length} {filtered.length === 1 ? 'meal' : 'meals'} available
             {activeFilterCount > 0 && ' · filtered'}
@@ -276,8 +330,11 @@ export default function Home() {
             <p className="font-serif text-lg font-bold text-stone-700">No meals found</p>
             <p className="text-sm text-stone-400">Try adjusting your search or filters.</p>
             <button
-              onClick={() => { setSearch(''); setFilters({ cuisines: [], dietary: [], allergens: [], hub: null }); }}
-              className="mt-1 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 transition"
+              onClick={() => {
+                setSearch('');
+                setFilters({ cuisines: [], dietary: [], allergens: [], hub: null });
+              }}
+              className="mt-1 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700"
             >
               Clear search
             </button>
