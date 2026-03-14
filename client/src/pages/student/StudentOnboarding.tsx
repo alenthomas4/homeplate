@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/context/AuthContext';
-import { supabase } from '@/lib/supabase';
-import { mockPickupHubs, dietaryTags } from '@/data/mockData';
-import type { DietaryTag, AllergenType } from '@/types';
+import { mockPickupHubs, dietaryTags } from '../../data/mockData';
+import type { DietaryTag, AllergenType } from '../../types';
 
 const ALLERGEN_OPTIONS: AllergenType[] = [
   'dairy', 'nuts', 'peanuts', 'gluten', 'soy', 'sesame', 'eggs', 'shellfish', 'fish',

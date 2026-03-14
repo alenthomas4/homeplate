@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { mockMeals, mockPickupHubs, cuisineTypes, dietaryTags } from '@/data/mockData';
-import type { Meal, FilterState, CuisineType, DietaryTag } from '@/types';
+import { mockMeals, mockPickupHubs, cuisineTypes, dietaryTags } from '../../data/mockData';
+import type { Meal, FilterState, CuisineType, DietaryTag } from '../../types';
 
 const DIETARY_EMOJI: Record<DietaryTag, string> = {
   vegetarian: '🥦',

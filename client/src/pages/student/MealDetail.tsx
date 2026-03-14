@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { mockMeals } from '@/data/mockData';
-import type { TimeSlot } from '@/types';
+import { mockMeals } from '../../data/mockData';
+import type { TimeSlot } from '../../types';
 
 const ALLERGEN_EMOJI: Record<string, string> = {
   dairy: '🥛', nuts: '🌰', peanuts: '🥜', gluten: '🌾',
