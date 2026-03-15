@@ -1,134 +1,303 @@
 import { useState } from 'react';
-import { SignInForm } from '@/components/auth/SignInForm';
-import { SignUpForm } from '@/components/auth/SignUpForm';
-import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
-import type { AuthView } from '@/types/auth';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mail, Lock, ArrowRight, ChefHat, Loader2, User, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { z } from 'zod';
 
-const CUISINE_TAGS = ['🌮 Mexican', '🍛 Indian', '🥙 Middle Eastern', '🥡 Chinese', '🍜 Vietnamese'];
+const emailSchema = z.string().trim().email('Please enter a valid email address').max(255);
+const passwordSchema = z.string().min(6, 'Password must be at least 6 characters').max(128);
+const nameSchema = z.string().trim().min(1, 'Name is required').max(100);
 
-const titles: Record<AuthView, string> = {
-  'sign-in': 'Welcome back',
-  'sign-up': 'Join HomePlate',
-  'forgot-password': 'Reset password',
-};
+type AuthView = 'sign-in' | 'sign-up' | 'forgot-password' | 'sign-up-success';
 
-const subtitles: Record<AuthView, string> = {
-  'sign-in': 'Sign in to order or manage your meals.',
-  'sign-up': 'Home-cooked meals from your campus community.',
-  'forgot-password': 'No worries', 
-};
-
-export function AuthPage() {
+export default function Auth() {
   const [view, setView] = useState<AuthView>('sign-in');
-  const [signUpSuccess, setSignUpSuccess] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [resetSent, setResetSent] = useState(false);
+  const { signIn, signUp } = useAuth();
+  const { toast } = useToast();
 
-  function handleViewChange(newView: AuthView) {
-    setSignUpSuccess(false);
+  const validate = (): boolean => {
+    const newErrors: Record<string, string> = {};
+    const emailResult = emailSchema.safeParse(email);
+    if (!emailResult.success) newErrors.email = emailResult.error.errors[0].message;
+
+    if (view === 'sign-in' || view === 'sign-up') {
+      const passwordResult = passwordSchema.safeParse(password);
+      if (!passwordResult.success) newErrors.password = passwordResult.error.errors[0].message;
+    }
+    if (view === 'sign-up') {
+      const nameResult = nameSchema.safeParse(fullName);
+      if (!nameResult.success) newErrors.fullName = nameResult.error.errors[0].message;
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setIsLoading(true);
+
+    if (view === 'sign-in') {
+      const { error } = await signIn(email, password);
+      setIsLoading(false);
+      if (error) {
+        toast({
+          title: 'Login Failed',
+          description: error.message?.includes('Invalid login credentials')
+            ? 'Invalid email or password. Please try again.'
+            : error.message || 'An error occurred. Please try again.',
+          variant: 'destructive',
+        });
+      }
+    } else if (view === 'sign-up') {
+      const { error } = await signUp(email, password, fullName);
+      setIsLoading(false);
+      if (error) {
+        toast({
+          title: 'Sign Up Failed',
+          description: error.message || 'An error occurred. Please try again.',
+          variant: 'destructive',
+        });
+      } else {
+        setView('sign-up-success');
+      }
+    } else if (view === 'forgot-password') {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      setIsLoading(false);
+      if (error) {
+        toast({
+          title: 'Error',
+          description: error.message || 'Failed to send reset email.',
+          variant: 'destructive',
+        });
+      } else {
+        setResetSent(true);
+      }
+    }
+  };
+
+  const switchView = (newView: AuthView) => {
     setView(newView);
+    setErrors({});
+    setResetSent(false);
+  };
+
+  // Sign-up success view
+  if (view === 'sign-up-success') {
+    return (
+      <div className="min-h-screen bg-gradient-hero flex flex-col items-center justify-center px-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-sm"
+        >
+          <div className="homeplate-card-elevated p-6 text-center">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 mb-4">
+              <CheckCircle className="w-7 h-7 text-primary" />
+            </div>
+            <h2 className="text-lg font-semibold text-foreground mb-2">Account Created!</h2>
+            <p className="text-sm text-muted-foreground mb-1">
+              We've sent a confirmation email to:
+            </p>
+            <p className="text-sm font-medium text-foreground mb-3">{email}</p>
+            <div className="bg-muted rounded-xl p-3 mb-4">
+              <p className="text-xs text-muted-foreground">
+                If this email is correct, you should receive a confirmation link shortly. 
+                Click the link in the email to verify your account, then you'll be able to sign in and get started.
+              </p>
+            </div>
+            <p className="text-xs text-muted-foreground mb-4">
+              Didn't receive it? Check your spam folder or try signing up again.
+            </p>
+            <Button
+              onClick={() => {
+                setPassword('');
+                switchView('sign-in');
+              }}
+              className="w-full rounded-xl"
+            >
+              Back to Sign In
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex min-h-screen font-sans">
-
-      {/* ── Left: Brand panel ── */}
-      <div className="relative hidden lg:flex lg:w-[52%] flex-col justify-between overflow-hidden bg-stone-900 px-14 py-12">
-        {/* Radial glow blobs */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-orange-600/20 blur-3xl" />
-          <div className="absolute -top-24 right-0 h-80 w-80 rounded-full bg-orange-500/10 blur-3xl" />
-        </div>
-
-        {/* Dot grid texture */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-
-        {/* Logo */}
-        <div className="relative z-10 flex items-center gap-2.5">
-          <span className="text-2xl leading-none">🍽️</span>
-          <span className="font-serif text-xl font-bold tracking-tight text-amber-50">HomePlate</span>
-        </div>
-
-        {/* Headline */}
-        <div className="relative z-10">
-          <h1 className="font-serif text-[3.25rem] font-bold leading-[1.12] tracking-tight text-amber-50">
-            Real food,<br />
-            real people,<br />
-            <span className="text-orange-400">real campus.</span>
-          </h1>
-          <p className="mt-5 max-w-sm text-base leading-relaxed text-stone-400">
-            Your campus marketplace for authentic home-cooked meals — made with love by students, for students.
-          </p>
-
-          {/* Cuisine tags */}
-          <div className="mt-8 flex flex-wrap gap-2">
-            {CUISINE_TAGS.map(tag => (
-              <span
-                key={tag}
-                className="rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs font-medium text-orange-300"
-              >
-                {tag}
-              </span>
-            ))}
-            <span className="rounded-full border border-stone-600 bg-stone-800 px-3.5 py-1 text-xs font-medium text-stone-400">
-              + more
-            </span>
+    <div className="min-h-screen bg-gradient-hero flex flex-col">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 pt-12 pb-8">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-8"
+        >
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary mb-4">
+            <ChefHat className="w-8 h-8 text-primary-foreground" />
           </div>
-        </div>
+          <h1 className="text-3xl font-bold text-foreground mb-2">HomePlate</h1>
+          <p className="text-muted-foreground">Home-cooked meals, made with love</p>
+        </motion.div>
 
-        {/* Bottom tagline */}
-        <p className="relative z-10 text-xs text-stone-600">
-          © {new Date().getFullYear()} HomePlate · Campus food, reimagined
-        </p>
-      </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="w-full max-w-sm"
+        >
+          <div className="homeplate-card-elevated p-6">
+            <h2 className="text-lg font-semibold text-foreground text-center mb-6">
+              {view === 'sign-in' ? 'Sign In' : view === 'sign-up' ? 'Create Account' : 'Forgot Password'}
+            </h2>
 
-      {/* ── Right: Auth panel ── */}
-      <div className="flex flex-1 items-center justify-center bg-amber-50/40 px-6 py-12">
-        <div className="w-full max-w-[400px]">
-
-          {/* Mobile logo */}
-          <div className="mb-8 flex items-center gap-2 lg:hidden">
-            <span className="text-2xl leading-none">🍽️</span>
-            <span className="font-serif text-xl font-bold tracking-tight text-stone-800">HomePlate</span>
-          </div>
-
-          {signUpSuccess ? (
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-              <span className="text-5xl leading-none">🎉</span>
-              <h3 className="font-serif text-xl font-bold text-stone-800">Account created!</h3>
-              <p className="text-sm text-stone-500 leading-relaxed">
-                Check your email to confirm your address, then sign in.
-              </p>
-              <button
-                onClick={() => handleViewChange('sign-in')}
-                className="mt-2 w-full rounded-lg bg-orange-600 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700"
-              >
-                Go to sign in
-              </button>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-              {/* Header */}
-              <div className="mb-6">
-                <h2 className="font-serif text-2xl font-bold tracking-tight text-stone-800">
-                  {titles[view]}
-                </h2>
-                <p className="mt-1 text-sm text-stone-500">{subtitles[view]}</p>
+            {/* Forgot password success */}
+            {view === 'forgot-password' && resetSent ? (
+              <div className="text-center space-y-3">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-primary/10 mb-2">
+                  <Mail className="w-6 h-6 text-primary" />
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  If an account exists for <span className="font-medium text-foreground">{email}</span>, 
+                  you'll receive a password reset link shortly.
+                </p>
+                <p className="text-xs text-muted-foreground">Check your spam folder if you don't see it.</p>
+                <Button
+                  variant="outline"
+                  onClick={() => switchView('sign-in')}
+                  className="w-full rounded-xl mt-2"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to Sign In
+                </Button>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <AnimatePresence mode="popLayout">
+                  {view === 'sign-up' && (
+                    <motion.div
+                      key="name-field"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                        <Input
+                          type="text"
+                          placeholder="Full Name"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          className="pl-10 h-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-2 focus-visible:ring-primary"
+                          required
+                        />
+                      </div>
+                      {errors.fullName && <p className="text-sm text-destructive mt-1">{errors.fullName}</p>}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-              {view === 'sign-in' && <SignInForm onViewChange={handleViewChange} />}
-              {view === 'sign-up' && (
-                <SignUpForm onViewChange={handleViewChange} onSuccess={() => setSignUpSuccess(true)} />
-              )}
-              {view === 'forgot-password' && <ForgotPasswordForm onViewChange={handleViewChange} />}
+                <div>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                    <Input
+                      type="email"
+                      placeholder="Email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="pl-10 h-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-2 focus-visible:ring-primary"
+                      required
+                    />
+                  </div>
+                  {errors.email && <p className="text-sm text-destructive mt-1">{errors.email}</p>}
+                </div>
+
+                {view !== 'forgot-password' && (
+                  <div>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                      <Input
+                        type="password"
+                        placeholder="Password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="pl-10 h-12 rounded-xl bg-muted/50 border-0 focus-visible:ring-2 focus-visible:ring-primary"
+                        required
+                      />
+                    </div>
+                    {errors.password && <p className="text-sm text-destructive mt-1">{errors.password}</p>}
+                  </div>
+                )}
+
+                {view === 'forgot-password' && (
+                  <p className="text-xs text-muted-foreground">
+                    Enter the email address associated with your account and we'll send you a link to reset your password.
+                  </p>
+                )}
+
+                <Button type="submit" className="w-full h-12 text-base rounded-xl gap-2" disabled={isLoading}>
+                  {isLoading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      {view === 'sign-in' ? 'Sign In' : view === 'sign-up' ? 'Create Account' : 'Send Reset Link'}
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </Button>
+              </form>
+            )}
+
+            {/* Bottom links */}
+            {!(view === 'forgot-password' && resetSent) && (
+              <div className="mt-4 text-center space-y-2">
+                {view === 'sign-in' && (
+                  <>
+                    <button type="button" onClick={() => switchView('forgot-password')} className="text-sm text-muted-foreground hover:text-foreground block w-full">
+                      Forgot your password?
+                    </button>
+                    <button type="button" onClick={() => switchView('sign-up')} className="text-sm text-primary hover:underline block w-full">
+                      Don't have an account? Sign Up
+                    </button>
+                  </>
+                )}
+                {view === 'sign-up' && (
+                  <button type="button" onClick={() => switchView('sign-in')} className="text-sm text-primary hover:underline">
+                    Already have an account? Sign In
+                  </button>
+                )}
+                {view === 'forgot-password' && !resetSent && (
+                  <button type="button" onClick={() => switchView('sign-in')} className="text-sm text-primary hover:underline">
+                    <ArrowLeft className="w-3 h-3 inline mr-1" />
+                    Back to Sign In
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="text-center mt-6">
+            <div className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="w-2 h-2 rounded-full bg-sage" />
+              <span>University-approved & verified cooks</span>
             </div>
-          )}
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
+      <div className="h-24 bg-gradient-to-t from-muted/50 to-transparent" />
     </div>
   );
 }
