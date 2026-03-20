@@ -2,8 +2,8 @@ import { forwardRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, ClipboardList, User, ChefHat, UtensilsCrossed, Truck, Package, Calendar, Shield, Users, MapPin, Settings, BarChart3, Star, ScrollText, UserCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { cn } from '../../../server/src/lib/utils';
-import type { AppRole } from '../context/AuthContext';
+import { cn } from '@/lib/utils';
+import { AppRole } from '@/context/AuthContext';
 
 interface NavItem {
   path: string;
