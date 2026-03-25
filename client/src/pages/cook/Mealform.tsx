@@ -9,6 +9,13 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cuisineTypes } from '@/data/mockData';
 
+import { Switch } from '@/components/ui/switch';
+import { cuisineTypes, dietaryTags } from '@/data/mockData';
+import { cn } from '@/lib/utils';
+
+const allergenOptions = ['dairy', 'nuts', 'peanuts', 'gluten', 'soy', 'sesame', 'eggs', 'shellfish', 'fish'];
+
+
 export default function MealForm() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -21,6 +28,8 @@ export default function MealForm() {
   const [quantityLimit, setQuantityLimit] = useState('20');
   const [portionSize, setPortionSize] = useState('Serves 1');
 
+
+  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !price || !cuisine) return;
