@@ -1,13 +1,17 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { User, LogOut } from 'lucide-react';
+import { User, LogOut, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/context/AuthContext';
 import { RoleNav } from '@/components/RoleNav';
+import { cn } from '@/lib/utils';
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { profile, isAuthenticated, signOut, activeRole } = useAuth();
+  const { profile, isAuthenticated, signOut, activeRole, userRoles, setActiveRole } = useAuth();
+  const [notifications, setNotifications] = useState(true);
 
   if (!isAuthenticated) {
     navigate('/auth');
@@ -53,9 +57,65 @@ export default function Profile() {
       </header>
 
       <main className="px-4 py-4 space-y-4">
+        {userRoles.length > 1 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            className="homeplate-card p-4 space-y-3"
+          >
+            <p className="font-medium text-foreground">Switch Role</p>
+            <div className="flex flex-wrap gap-2">
+              {userRoles.map((role) => (
+                <button
+                  key={role}
+                  onClick={() => {
+                    setActiveRole(role);
+                    switch (role) {
+                      case 'student': navigate('/'); break;
+                      case 'cook': navigate('/cook'); break;
+                      case 'driver': navigate('/driver'); break;
+                      case 'admin': navigate('/admin'); break;
+                    }
+                  }}
+                  className={cn(
+                    'px-4 py-2 rounded-xl text-sm font-medium transition-all capitalize',
+                    activeRole === role
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  )}
+                >
+                  {role}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="homeplate-card p-4"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Bell className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="font-medium text-foreground">Notifications</p>
+                <p className="text-sm text-muted-foreground">Order updates & reminders</p>
+              </div>
+            </div>
+            <Switch checked={notifications} onCheckedChange={setNotifications} />
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
         >
           <Button
             variant="outline"
