@@ -1,10 +1,10 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Truck, Package, MapPin, DollarSign, ChevronRight, Zap, Navigation } from 'lucide-react';
+import { Truck, Package, MapPin, DollarSign, ChevronRight, Zap, Clock, Navigation } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { RoleNav } from '@/components/RoleNav';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { useDriverStatus, useToggleDriverOnline, useDriverStats, useActiveBatch, useUpdateBatchStatus, DeliveryBatch } from '@/hooks/useDriver';
+import { useDriverStatus, useToggleDriverOnline, useDriverStats, useActiveBatch, useAvailableBatches, useAcceptBatch, useUpdateBatchStatus, DeliveryBatch } from '@/hooks/useDriver';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import DriverMap from '@/components/driver/DriverMap';
@@ -45,8 +45,10 @@ export default function DriverDashboard() {
   const { data: driverStatus } = useDriverStatus();
   const { data: stats } = useDriverStats();
   const { data: activeBatch } = useActiveBatch();
+  const { data: availableBatches } = useAvailableBatches();
 
   const toggleOnline = useToggleDriverOnline();
+  const acceptBatch = useAcceptBatch();
   const updateStatus = useUpdateBatchStatus();
 
   const isOnline = driverStatus?.is_online ?? false;
@@ -55,6 +57,13 @@ export default function DriverDashboard() {
     toggleOnline.mutate(!isOnline, {
       onSuccess: () => toast.success(isOnline ? 'You are now offline' : 'You are online! Ready for deliveries.'),
       onError: () => toast.error('Failed to update status'),
+    });
+  };
+
+  const handleAcceptBatch = (batchId: string) => {
+    acceptBatch.mutate(batchId, {
+      onSuccess: () => toast.success('Batch accepted! Check your active delivery.'),
+      onError: () => toast.error('Failed to accept batch'),
     });
   };
 
@@ -70,6 +79,8 @@ export default function DriverDashboard() {
       }
     );
   };
+
+  const pendingBatches = (availableBatches || []).filter(b => b.status === 'pending');
 
   return (
     <div className="page-container bg-background">
@@ -177,6 +188,51 @@ export default function DriverDashboard() {
             />
           )}
         </AnimatePresence>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+            Available Batches {pendingBatches.length > 0 && `(${pendingBatches.length})`}
+          </h2>
+
+          {!isOnline ? (
+            <div className="homeplate-card p-6 text-center">
+              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
+                <Truck className="w-6 h-6 text-muted-foreground" />
+              </div>
+              <p className="text-sm font-medium text-foreground mb-1">You're offline</p>
+              <p className="text-xs text-muted-foreground">
+                Go online to see and accept delivery batches
+              </p>
+            </div>
+          ) : pendingBatches.length === 0 ? (
+            <div className="homeplate-card p-6 text-center">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                <Clock className="w-6 h-6 text-primary" />
+              </div>
+              <p className="text-sm font-medium text-foreground mb-1">No batches available</p>
+              <p className="text-xs text-muted-foreground">
+                New delivery batches will appear here when ready
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {pendingBatches.map((batch, i) => (
+                <AvailableBatchCard
+                  key={batch.id}
+                  batch={batch}
+                  index={i}
+                  onAccept={handleAcceptBatch}
+                  isLoading={acceptBatch.isPending}
+                  disabled={!!activeBatch}
+                />
+              ))}
+            </div>
+          )}
+        </motion.div>
       </main>
 
       <RoleNav role="driver" />
@@ -283,6 +339,54 @@ function ActiveDeliveryCard({
           </div>
         )}
       </div>
+    </motion.div>
+  );
+}
+
+function AvailableBatchCard({
+  batch,
+  index,
+  onAccept,
+  isLoading,
+  disabled,
+}: {
+  batch: DeliveryBatch;
+  index: number;
+  onAccept: (id: string) => void;
+  isLoading: boolean;
+  disabled: boolean;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.05 * index }}
+      className="homeplate-card p-4"
+    >
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
+            <MapPin className="w-5 h-5 text-secondary" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-foreground">{batch.hub_name}</p>
+            <p className="text-xs text-muted-foreground">{batch.hub_address}</p>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="text-base font-bold text-foreground">${batch.estimated_earnings.toFixed(2)}</p>
+          <p className="text-xs text-muted-foreground">{batch.total_orders} orders</p>
+        </div>
+      </div>
+
+      <Button
+        variant="outline"
+        className="w-full border-primary/30 text-primary hover:bg-primary/10"
+        onClick={() => onAccept(batch.id)}
+        disabled={isLoading || disabled}
+      >
+        {disabled ? 'Complete current delivery first' : isLoading ? 'Accepting...' : 'Accept Batch'}
+      </Button>
     </motion.div>
   );
 }
