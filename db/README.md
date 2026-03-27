@@ -228,3 +228,4 @@ For issues or questions:
 **Project**: HomePlate (SENG 513 Group 19)
 **Database**: PostgreSQL 15+ (Supabase)
 **Last Updated**: March 2026
+**Note**: OpenAI and Claude AI were used to help structure the schema and seed scripts.
