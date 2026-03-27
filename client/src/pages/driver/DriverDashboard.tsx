@@ -84,6 +84,7 @@ export default function DriverDashboard() {
 
   return (
     <div className="page-container bg-background">
+      {/* Header with Online Toggle */}
       <header className="bg-gradient-driver px-6 pt-8 pb-5">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -102,6 +103,7 @@ export default function DriverDashboard() {
             </div>
           </div>
 
+          {/* Online/Offline Toggle */}
           <motion.div
             layout
             className={`flex items-center justify-between rounded-2xl p-4 transition-colors duration-300 ${
@@ -114,7 +116,7 @@ export default function DriverDashboard() {
               <div className={`w-3 h-3 rounded-full ${isOnline ? 'bg-primary animate-pulse' : 'bg-muted-foreground/40'}`} />
               <div>
                 <p className="font-semibold text-foreground text-sm">
-                  {isOnline ? "You're Online" : "You're Offline"}
+                  {isOnline ? 'You\'re Online' : 'You\'re Offline'}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {isOnline ? 'Receiving delivery requests' : 'Go online to start earning'}
@@ -131,6 +133,7 @@ export default function DriverDashboard() {
       </header>
 
       <main className="px-4 py-4 space-y-4">
+        {/* Map Section - Uber style */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -142,6 +145,7 @@ export default function DriverDashboard() {
           />
         </motion.div>
 
+        {/* Earnings Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -179,6 +183,7 @@ export default function DriverDashboard() {
           </div>
         </motion.div>
 
+        {/* Active Delivery */}
         <AnimatePresence>
           {activeBatch && (
             <ActiveDeliveryCard
@@ -189,6 +194,7 @@ export default function DriverDashboard() {
           )}
         </AnimatePresence>
 
+        {/* Available Batches */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -240,6 +246,8 @@ export default function DriverDashboard() {
   );
 }
 
+// ---------- Sub-components ----------
+
 function ActiveDeliveryCard({
   batch,
   onAdvance,
@@ -260,6 +268,7 @@ function ActiveDeliveryCard({
       exit={{ opacity: 0, scale: 0.95 }}
       className="homeplate-card-elevated overflow-hidden"
     >
+      {/* Progress bar */}
       <div className="h-1.5 bg-muted">
         <motion.div
           className="h-full bg-primary"
@@ -277,6 +286,7 @@ function ActiveDeliveryCard({
           </span>
         </div>
 
+        {/* Step Progress */}
         <div className="flex items-center justify-between mb-5">
           {BATCH_STEPS.map((step, i) => {
             const Icon = step.icon;
@@ -312,6 +322,7 @@ function ActiveDeliveryCard({
           })}
         </div>
 
+        {/* Hub info */}
         <div className="flex items-center gap-3 bg-muted rounded-xl p-3 mb-4">
           <MapPin className="w-4 h-4 text-secondary shrink-0" />
           <div className="min-w-0">
@@ -323,6 +334,7 @@ function ActiveDeliveryCard({
           </div>
         </div>
 
+        {/* Action Button */}
         {!isComplete && (
           <Button
             className="w-full h-12 text-base font-semibold"
