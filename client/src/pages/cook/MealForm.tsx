@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Plus, X, Upload, CalendarIcon } from 'lucide-react';
+import { ArrowLeft, Plus, X, Upload, Loader2, CalendarIcon } from 'lucide-react';
 import { format, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useCookMeals } from '@/hooks/useMeals';
+import { useCreateMeal, useUpdateMeal, useCookMeals, CreateMealInput } from '@/hooks/useMeals';
 import { useApprovalStatus } from '@/hooks/useOnboarding';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -30,8 +30,17 @@ export default function MealForm() {
   const isEditing = !!id;
 
   const { data: cookMeals } = useCookMeals();
+  const createMeal = useCreateMeal();
+  const updateMeal = useUpdateMeal();
   const { data: approvalData, isLoading: approvalLoading } = useApprovalStatus('cook');
   const isApproved = approvalData?.isApproved ?? false;
+
+  useEffect(() => {
+    if (!approvalLoading && !isApproved) {
+      toast.error('You must be approved before adding meals');
+      navigate('/cook/menu');
+    }
+  }, [approvalLoading, isApproved, navigate]);
 
   const existingMeal = isEditing ? cookMeals?.find((m: any) => m.id === id) : null;
 
@@ -49,13 +58,6 @@ export default function MealForm() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [menuDate, setMenuDate] = useState<Date | undefined>(undefined);
-
-  useEffect(() => {
-    if (!approvalLoading && !isApproved) {
-      toast.error('You must be approved before adding meals');
-      navigate('/cook/menu');
-    }
-  }, [approvalLoading, isApproved, navigate]);
 
   useEffect(() => {
     if (existingMeal) {
@@ -104,6 +106,47 @@ export default function MealForm() {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!name.trim() || !price || !cuisine) {
+      toast.error('Please fill in name, price, and cuisine');
+      return;
+    }
+
+    const input: CreateMealInput = {
+      name: name.trim(),
+      description: description.trim(),
+      price: parseFloat(price),
+      cuisine,
+      dietary_tags: selectedDietary,
+      allergens: selectedAllergens,
+      ingredients: ingredients.split(',').map((i) => i.trim()).filter(Boolean),
+      pickup_hub_id: null,
+      portion_size: portionSize,
+      quantity_limit: parseInt(quantityLimit) || 20,
+      prepared_fresh: preparedFresh,
+      time_slots: timeSlots.filter((s) => s.slot_time.trim()),
+      image_file: imageFile || undefined,
+      menu_date: menuDate ? format(menuDate, 'yyyy-MM-dd') : null,
+    };
+
+    try {
+      if (isEditing) {
+        await updateMeal.mutateAsync({ ...input, id: id! });
+        toast.success('Meal updated');
+      } else {
+        await createMeal.mutateAsync(input);
+        toast.success('Meal created');
+      }
+      navigate('/cook/menu');
+    } catch (err: any) {
+      toast.error(err.message || 'Something went wrong');
+    }
+  };
+
+  const isSubmitting = createMeal.isPending || updateMeal.isPending;
+
   return (
     <div className="min-h-screen bg-background pb-8">
       <div className="relative max-w-2xl mx-auto">
@@ -139,7 +182,7 @@ export default function MealForm() {
         )}
       </div>
 
-      <form>
+      <form onSubmit={handleSubmit}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -206,7 +249,7 @@ export default function MealForm() {
                     onSelect={setMenuDate}
                     disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0)) || date > addDays(new Date(), 3)}
                     initialFocus
-                    className={cn('p-3 pointer-events-auto')}
+                    className={cn("p-3 pointer-events-auto")}
                   />
                 </PopoverContent>
               </Popover>
@@ -307,7 +350,8 @@ export default function MealForm() {
               </div>
             </div>
 
-            <Button type="button" className="w-full h-14 rounded-xl text-base">
+            <Button type="submit" disabled={isSubmitting} className="w-full h-14 rounded-xl text-base gap-2">
+              {isSubmitting && <Loader2 className="w-5 h-5 animate-spin" />}
               {isEditing ? 'Save Changes' : 'Create Meal'}
             </Button>
           </div>
