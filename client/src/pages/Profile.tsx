@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { User, LogOut, ChevronRight, Heart, MapPin, AlertCircle, Bell } from 'lucide-react';
+import { User, LogOut, ChevronRight, Heart, MapPin, AlertCircle, Bell, DollarSign, Receipt, ChefHat } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/context/AuthContext';
 import { RoleNav } from '@/components/RoleNav';
 import { usePickupHubs } from '@/hooks/usePickupHubs';
+import { useCookOrders } from '@/hooks/useOrders';
 import { supabase } from '@/integrations/supabase/client';
 import { dietaryTags } from '@/data/mockData';
 import { DietaryTag, AllergenType } from '@/types';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const allergenOptions: AllergenType[] = [
   'dairy', 'nuts', 'peanuts', 'gluten', 'soy', 'sesame', 'eggs', 'shellfish', 'fish'
@@ -26,6 +28,10 @@ export default function Profile() {
   const [selectedDietary, setSelectedDietary] = useState<DietaryTag[]>([]);
   const [selectedAllergens, setSelectedAllergens] = useState<AllergenType[]>([]);
   const [favoriteHubs, setFavoriteHubs] = useState<string[]>([]);
+  const [selectedReceipt, setSelectedReceipt] = useState<any>(null);
+
+  const isCook = activeRole === 'cook';
+  const { data: cookOrders = [] } = useCookOrders();
 
   useEffect(() => {
     if (profile) {
@@ -80,6 +86,31 @@ export default function Profile() {
       prev.includes(hubId) ? prev.filter((h) => h !== hubId) : [...prev, hubId]
     );
   };
+
+  const completedCookOrders = cookOrders.filter((o: any) => o.status === 'completed');
+  const PLATFORM_FEE_RATE = 0.15;
+  const TAX_RATE = 0.05;
+
+  const totalEarnings = completedCookOrders.reduce((sum: number, o: any) => {
+    const price = Number(o.total_price);
+    const platformFee = price * PLATFORM_FEE_RATE;
+    const tax = price * TAX_RATE;
+    return sum + (price - platformFee - tax);
+  }, 0);
+
+  const weeklyEarnings = completedCookOrders
+    .filter((o: any) => {
+      const orderDate = new Date(o.ordered_at);
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      return orderDate >= weekAgo;
+    })
+    .reduce((sum: number, o: any) => {
+      const price = Number(o.total_price);
+      const platformFee = price * PLATFORM_FEE_RATE;
+      const tax = price * TAX_RATE;
+      return sum + (price - platformFee - tax);
+    }, 0);
 
   return (
     <div className="page-container bg-background">
@@ -169,6 +200,112 @@ export default function Profile() {
             <Switch checked={notifications} onCheckedChange={setNotifications} />
           </div>
         </motion.div>
+
+        {isCook && (
+          <>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="homeplate-card p-4 space-y-4"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center">
+                  <DollarSign className="w-5 h-5 text-accent" />
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Earnings</p>
+                  <p className="text-sm text-muted-foreground">Your cooking income summary</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-muted rounded-xl p-3 text-center">
+                  <p className="text-2xl font-bold text-foreground">${weeklyEarnings.toFixed(2)}</p>
+                  <p className="text-xs text-muted-foreground">This Week</p>
+                </div>
+                <div className="bg-muted rounded-xl p-3 text-center">
+                  <p className="text-2xl font-bold text-foreground">${totalEarnings.toFixed(2)}</p>
+                  <p className="text-xs text-muted-foreground">All Time</p>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="homeplate-card p-4 space-y-4"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center">
+                  <Receipt className="w-5 h-5 text-secondary" />
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Order Receipts</p>
+                  <p className="text-sm text-muted-foreground">Tap an order to view receipt</p>
+                </div>
+              </div>
+              {completedCookOrders.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">No completed orders yet.</p>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {completedCookOrders.slice(0, 20).map((order: any) => {
+                    const price = Number(order.total_price);
+                    const net = price - price * PLATFORM_FEE_RATE - price * TAX_RATE;
+                    return (
+                      <button
+                        key={order.id}
+                        onClick={() => setSelectedReceipt(order)}
+                        className="w-full flex items-center justify-between p-3 rounded-xl bg-muted hover:bg-muted/80 transition-all text-left"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{order.meal_name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {order.student_name} · {order.quantity}× · {new Date(order.ordered_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <span className="text-sm font-bold text-accent">${net.toFixed(2)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="homeplate-card p-4 space-y-4"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-sage/10 flex items-center justify-center">
+                  <ChefHat className="w-5 h-5 text-sage" />
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Cuisine Specialties</p>
+                  <p className="text-sm text-muted-foreground">What you love to cook</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {dietaryTags.map((tag) => (
+                  <button
+                    key={tag}
+                    onClick={() => toggleDietary(tag)}
+                    className={cn(
+                      'px-3 py-1.5 rounded-full text-sm font-medium transition-all',
+                      selectedDietary.includes(tag)
+                        ? 'bg-sage text-sage-dark'
+                        : 'bg-muted text-muted-foreground'
+                    )}
+                  >
+                    {formatTag(tag)}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </>
+        )}
 
         {activeRole === 'student' && (
           <>
@@ -299,6 +436,66 @@ export default function Profile() {
           </Button>
         </motion.div>
       </main>
+
+      <Dialog open={!!selectedReceipt} onOpenChange={(open) => !open && setSelectedReceipt(null)}>
+        <DialogContent className="max-w-sm rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Receipt className="w-5 h-5 text-primary" />
+              Order Receipt
+            </DialogTitle>
+          </DialogHeader>
+          {selectedReceipt && (() => {
+            const price = Number(selectedReceipt.total_price);
+            const platformFee = price * PLATFORM_FEE_RATE;
+            const tax = price * TAX_RATE;
+            const net = price - platformFee - tax;
+            return (
+              <div className="space-y-4">
+                <div className="bg-muted rounded-xl p-4 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Meal</span>
+                    <span className="font-medium text-foreground">{selectedReceipt.meal_name}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Student</span>
+                    <span className="font-medium text-foreground">{selectedReceipt.student_name}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Quantity</span>
+                    <span className="font-medium text-foreground">{selectedReceipt.quantity}×</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Date</span>
+                    <span className="font-medium text-foreground">{new Date(selectedReceipt.ordered_at).toLocaleDateString()}</span>
+                  </div>
+                </div>
+                <div className="border-t border-border pt-3 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Order Total</span>
+                    <span className="text-foreground">${price.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Platform Fee (15%)</span>
+                    <span className="text-destructive">-${platformFee.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Tax (5%)</span>
+                    <span className="text-destructive">-${tax.toFixed(2)}</span>
+                  </div>
+                  <div className="border-t border-border pt-2 flex justify-between text-base font-bold">
+                    <span className="text-foreground">Your Earnings</span>
+                    <span className="text-accent">${net.toFixed(2)}</span>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground text-center">
+                  Pickup Code: {selectedReceipt.pickup_code}
+                </p>
+              </div>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
 
       <RoleNav role={activeRole || 'student'} />
     </div>
