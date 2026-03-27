@@ -162,7 +162,7 @@ SELECT * FROM storage.buckets WHERE id = 'meal-images';
 - **Admin access** - Admin role has full access to all tables
 - **Audit logging** - Critical actions are logged automatically
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 ### "Permission denied" errors
 - Ensure you're connected as a superuser or have sufficient privileges
@@ -216,7 +216,7 @@ git push origin main
 git push origin schema-milestone
 ```
 
-## 📞 Support
+## Support
 
 For issues or questions:
 - Check Supabase documentation: https://supabase.com/docs
