@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { User, LogOut, ChevronRight, Heart, MapPin, AlertCircle, Bell, DollarSign, Receipt, ChefHat } from 'lucide-react';
+import { User, LogOut, ChevronRight, Heart, MapPin, AlertCircle, Bell, Shield, Settings, DollarSign, Receipt, ChefHat, Truck, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/context/AuthContext';
@@ -307,6 +307,73 @@ export default function Profile() {
           </>
         )}
 
+        {activeRole === 'driver' && (
+          <>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="homeplate-card p-4 space-y-3"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center">
+                  <Truck className="w-5 h-5 text-secondary" />
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Account Info</p>
+                  <p className="text-sm text-muted-foreground">Your driver account details</p>
+                </div>
+              </div>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Name</span>
+                  <span className="font-medium text-foreground">{profile?.full_name || '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Email</span>
+                  <span className="font-medium text-foreground">{profile?.email || '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Role</span>
+                  <span className="font-medium text-foreground capitalize">{activeRole}</span>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="homeplate-card p-4 space-y-3"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center">
+                  <Package className="w-5 h-5 text-secondary" />
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Quick Links</p>
+                  <p className="text-sm text-muted-foreground">Jump to driver tools</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {[
+                  { label: 'My Deliveries', path: '/driver/deliveries' },
+                  { label: 'Weekly Schedule', path: '/driver/schedule' },
+                ].map((link) => (
+                  <button
+                    key={link.path}
+                    onClick={() => navigate(link.path)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-muted hover:bg-muted/80 transition-all"
+                  >
+                    <span className="font-medium text-foreground text-sm">{link.label}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </>
+        )}
+
         {activeRole === 'student' && (
           <>
             <motion.div
@@ -421,10 +488,79 @@ export default function Profile() {
           </>
         )}
 
+        {activeRole === 'admin' && (
+          <>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="homeplate-card p-4 space-y-3"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Shield className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Account Info</p>
+                  <p className="text-sm text-muted-foreground">Your admin account details</p>
+                </div>
+              </div>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Name</span>
+                  <span className="font-medium text-foreground">{profile?.full_name || '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Email</span>
+                  <span className="font-medium text-foreground">{profile?.email || '—'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Role</span>
+                  <span className="font-medium text-foreground capitalize">{activeRole}</span>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="homeplate-card p-4 space-y-3"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center">
+                  <Settings className="w-5 h-5 text-secondary" />
+                </div>
+                <div>
+                  <p className="font-medium text-foreground">Quick Links</p>
+                  <p className="text-sm text-muted-foreground">Jump to admin tools</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {[
+                  { label: 'Manage Users', path: '/admin/users' },
+                  { label: 'Pending Approvals', path: '/admin/approvals' },
+                  { label: 'Platform Settings', path: '/admin/settings' },
+                  { label: 'Audit Logs', path: '/admin/audit' },
+                ].map((link) => (
+                  <button
+                    key={link.path}
+                    onClick={() => navigate(link.path)}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-muted hover:bg-muted/80 transition-all"
+                  >
+                    <span className="font-medium text-foreground text-sm">{link.label}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </>
+        )}
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: activeRole === 'admin' ? 0.4 : 0.5 }}
         >
           <Button
             variant="outline"
