@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, CalendarIcon } from 'lucide-react';
+import { ArrowLeft, Plus, X, Upload, CalendarIcon } from 'lucide-react';
 import { format, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useCookMeals } from '@/hooks/useMeals';
@@ -17,6 +18,11 @@ import { cn } from '@/lib/utils';
 import { cuisineTypes, dietaryTags } from '@/data/mockData';
 
 const allergenOptions = ['dairy', 'nuts', 'peanuts', 'gluten', 'soy', 'sesame', 'eggs', 'shellfish', 'fish'];
+
+interface TimeSlotInput {
+  slot_time: string;
+  available_quantity: number;
+}
 
 export default function MealForm() {
   const { id } = useParams();
@@ -38,6 +44,10 @@ export default function MealForm() {
   const [ingredients, setIngredients] = useState('');
   const [portionSize, setPortionSize] = useState('Serves 1');
   const [quantityLimit, setQuantityLimit] = useState('20');
+  const [preparedFresh, setPreparedFresh] = useState(true);
+  const [timeSlots, setTimeSlots] = useState<TimeSlotInput[]>([]);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [menuDate, setMenuDate] = useState<Date | undefined>(undefined);
 
   useEffect(() => {
@@ -58,7 +68,15 @@ export default function MealForm() {
       setIngredients((existingMeal.ingredients || []).join(', '));
       setPortionSize(existingMeal.portion_size);
       setQuantityLimit(existingMeal.quantity_limit.toString());
+      setPreparedFresh(existingMeal.prepared_fresh);
+      setImagePreview(existingMeal.image_url || null);
       setMenuDate(existingMeal.menu_date ? new Date(existingMeal.menu_date + 'T00:00:00') : undefined);
+      setTimeSlots(
+        (existingMeal.time_slots || []).map((s: any) => ({
+          slot_time: s.slot_time,
+          available_quantity: s.available_quantity,
+        }))
+      );
     }
   }, [existingMeal]);
 
@@ -66,10 +84,46 @@ export default function MealForm() {
     setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   };
 
+  const addTimeSlot = () => {
+    setTimeSlots([...timeSlots, { slot_time: '', available_quantity: 5 }]);
+  };
+
+  const removeTimeSlot = (index: number) => {
+    setTimeSlots(timeSlots.filter((_, i) => i !== index));
+  };
+
+  const updateTimeSlot = (index: number, field: keyof TimeSlotInput, value: string | number) => {
+    setTimeSlots(timeSlots.map((s, i) => (i === index ? { ...s, [field]: value } : s)));
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background pb-8">
       <div className="relative max-w-2xl mx-auto">
-        <div className="aspect-[16/9] sm:aspect-[2/1] overflow-hidden sm:rounded-b-2xl bg-muted" />
+        <label className="cursor-pointer block">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="aspect-[16/9] sm:aspect-[2/1] overflow-hidden sm:rounded-b-2xl bg-muted"
+          >
+            {imagePreview ? (
+              <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                <Upload className="w-10 h-10" />
+                <p className="text-sm font-medium">Tap to add meal photo</p>
+              </div>
+            )}
+          </motion.div>
+          <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
+        </label>
 
         <button
           onClick={() => navigate('/cook/menu')}
@@ -98,7 +152,6 @@ export default function MealForm() {
                 <Label htmlFor="name" className="text-sm font-medium text-foreground">Meal Name *</Label>
                 <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Chicken Enchiladas Verdes" className="mt-1.5 rounded-xl" />
               </div>
-
               <div>
                 <Label htmlFor="description" className="text-sm font-medium text-foreground">Description</Label>
                 <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe your dish..." className="mt-1.5 rounded-xl" rows={3} />
@@ -110,7 +163,6 @@ export default function MealForm() {
                 <Label htmlFor="price" className="text-sm font-medium text-foreground">Price ($) *</Label>
                 <Input id="price" type="number" step="0.01" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="12.50" className="mt-1.5 rounded-xl" />
               </div>
-
               <div>
                 <Label htmlFor="quantity" className="text-sm font-medium text-foreground">Quantity Limit</Label>
                 <Input id="quantity" type="number" min="1" value={quantityLimit} onChange={(e) => setQuantityLimit(e.target.value)} className="mt-1.5 rounded-xl" />
@@ -208,8 +260,51 @@ export default function MealForm() {
             </div>
 
             <div>
-              <Label htmlFor="portion" className="text-sm font-medium text-foreground">Portion Size</Label>
-              <Input id="portion" value={portionSize} onChange={(e) => setPortionSize(e.target.value)} placeholder="Serves 1" className="mt-1.5 rounded-xl" />
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-medium text-foreground">Pickup Time Slots</h3>
+                <button type="button" onClick={addTimeSlot} className="flex items-center gap-1 text-sm text-primary font-medium">
+                  <Plus className="w-4 h-4" /> Add Slot
+                </button>
+              </div>
+              <div className="space-y-2">
+                {timeSlots.map((slot, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <Input
+                      value={slot.slot_time}
+                      onChange={(e) => updateTimeSlot(index, 'slot_time', e.target.value)}
+                      placeholder="e.g. 12:00 PM - 12:30 PM"
+                      className="flex-1 rounded-xl"
+                    />
+                    <Input
+                      type="number"
+                      min="1"
+                      value={slot.available_quantity}
+                      onChange={(e) => updateTimeSlot(index, 'available_quantity', parseInt(e.target.value) || 1)}
+                      className="w-20 rounded-xl"
+                      placeholder="Qty"
+                    />
+                    <button type="button" onClick={() => removeTimeSlot(index)} className="p-2 text-destructive hover:bg-destructive/10 rounded-lg">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+                {timeSlots.length === 0 && (
+                  <p className="text-sm text-muted-foreground text-center py-3 bg-muted rounded-xl">
+                    No time slots added yet
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="portion" className="text-sm font-medium text-foreground">Portion Size</Label>
+                <Input id="portion" value={portionSize} onChange={(e) => setPortionSize(e.target.value)} placeholder="Serves 1" className="mt-1.5 rounded-xl" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="fresh" className="text-sm font-medium text-foreground">Prepared Fresh Daily</Label>
+                <Switch id="fresh" checked={preparedFresh} onCheckedChange={setPreparedFresh} />
+              </div>
             </div>
 
             <Button type="button" className="w-full h-14 rounded-xl text-base">
