@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, ChevronLeft } from 'lucide-react';
+import { Calendar, Plus, ChevronLeft, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { RoleNav } from '@/components/RoleNav';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useAddAvailability } from '@/hooks/useDriver';
+import { useDriverAvailability, useAddAvailability } from '@/hooks/useDriver';
 import { toast } from 'sonner';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -21,6 +21,7 @@ const TIME_OPTIONS = Array.from({ length: 28 }, (_, i) => {
 
 export default function DriverSchedule() {
   const navigate = useNavigate();
+  const { data: slots, isLoading } = useDriverAvailability();
   const addSlot = useAddAvailability();
 
   const [showAdd, setShowAdd] = useState(false);
@@ -44,6 +45,20 @@ export default function DriverSchedule() {
         onError: () => toast.error('Failed to add availability'),
       }
     );
+  };
+
+  const slotsByDay = DAYS.map((_, dayIndex) =>
+    (slots || []).filter(s => s.day_of_week === dayIndex)
+  );
+
+  const formatTime = (t: string) => {
+    const match = TIME_OPTIONS.find(o => o.value === t);
+    if (match) return match.label;
+    const [h, m] = t.split(':');
+    const hour = parseInt(h);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const h12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+    return `${h12}:${m} ${ampm}`;
   };
 
   return (
@@ -147,6 +162,73 @@ export default function DriverSchedule() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {isLoading ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="homeplate-card p-4 animate-pulse">
+                <div className="h-4 bg-muted rounded w-1/3 mb-2" />
+                <div className="h-3 bg-muted rounded w-2/3" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {DAYS.map((day, dayIndex) => {
+              const daySlots = slotsByDay[dayIndex];
+              if (daySlots.length === 0) return null;
+
+              return (
+                <motion.div
+                  key={dayIndex}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 * dayIndex }}
+                  className="homeplate-card overflow-hidden"
+                >
+                  <div className="px-4 py-3 bg-muted/50 border-b border-border">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-secondary" />
+                      <h3 className="text-sm font-semibold text-foreground">{day}</h3>
+                      <span className="text-xs text-muted-foreground">
+                        ({daySlots.length} {daySlots.length === 1 ? 'slot' : 'slots'})
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-border">
+                    {daySlots.map(slot => (
+                      <div key={slot.id} className="px-4 py-3 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Clock className="w-4 h-4 text-muted-foreground" />
+                          <span className={`text-sm ${slot.is_active ? 'text-foreground' : 'text-muted-foreground line-through'}`}>
+                            {formatTime(slot.start_time)} – {formatTime(slot.end_time)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+
+            {(slots || []).length === 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="homeplate-card p-8 text-center"
+              >
+                <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
+                  <Calendar className="w-7 h-7 text-muted-foreground" />
+                </div>
+                <p className="text-sm font-medium text-foreground mb-1">No availability set</p>
+                <p className="text-xs text-muted-foreground">
+                  Add your weekly availability to start receiving delivery assignments
+                </p>
+              </motion.div>
+            )}
+          </div>
+        )}
       </main>
 
       <RoleNav role="driver" />
