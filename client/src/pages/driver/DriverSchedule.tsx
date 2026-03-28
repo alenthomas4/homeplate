@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Plus, ChevronLeft, Clock } from 'lucide-react';
+import { Calendar, Plus, Trash2, ChevronLeft, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { RoleNav } from '@/components/RoleNav';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useDriverAvailability, useAddAvailability } from '@/hooks/useDriver';
+import { useDriverAvailability, useAddAvailability, useToggleAvailability, useDeleteAvailability, DriverAvailabilitySlot } from '@/hooks/useDriver';
 import { toast } from 'sonner';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const TIME_OPTIONS = Array.from({ length: 28 }, (_, i) => {
-  const hour = Math.floor(i / 2) + 7;
+  const hour = Math.floor(i / 2) + 7; // 7 AM to 9 PM
   const min = i % 2 === 0 ? '00' : '30';
   const h24 = `${hour.toString().padStart(2, '0')}:${min}:00`;
   const ampm = hour >= 12 ? 'PM' : 'AM';
@@ -23,6 +25,8 @@ export default function DriverSchedule() {
   const navigate = useNavigate();
   const { data: slots, isLoading } = useDriverAvailability();
   const addSlot = useAddAvailability();
+  const toggleSlot = useToggleAvailability();
+  const deleteSlot = useDeleteAvailability();
 
   const [showAdd, setShowAdd] = useState(false);
   const [newDay, setNewDay] = useState<number>(1);
@@ -47,6 +51,18 @@ export default function DriverSchedule() {
     );
   };
 
+  const handleDelete = (id: string) => {
+    deleteSlot.mutate(id, {
+      onSuccess: () => toast.success('Removed'),
+      onError: () => toast.error('Failed to remove'),
+    });
+  };
+
+  const handleToggle = (id: string, active: boolean) => {
+    toggleSlot.mutate({ id, is_active: active });
+  };
+
+  // Group slots by day
   const slotsByDay = DAYS.map((_, dayIndex) =>
     (slots || []).filter(s => s.day_of_week === dayIndex)
   );
@@ -54,6 +70,7 @@ export default function DriverSchedule() {
   const formatTime = (t: string) => {
     const match = TIME_OPTIONS.find(o => o.value === t);
     if (match) return match.label;
+    // fallback
     const [h, m] = t.split(':');
     const hour = parseInt(h);
     const ampm = hour >= 12 ? 'PM' : 'AM';
@@ -63,6 +80,7 @@ export default function DriverSchedule() {
 
   return (
     <div className="page-container bg-background">
+      {/* Header */}
       <header className="bg-gradient-driver px-6 pt-8 pb-5">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -85,6 +103,7 @@ export default function DriverSchedule() {
       </header>
 
       <main className="px-4 py-4 space-y-4">
+        {/* Add Button */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -99,6 +118,7 @@ export default function DriverSchedule() {
           </Button>
         </motion.div>
 
+        {/* Add Form */}
         <AnimatePresence>
           {showAdd && (
             <motion.div
@@ -163,6 +183,7 @@ export default function DriverSchedule() {
           )}
         </AnimatePresence>
 
+        {/* Weekly View */}
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map(i => (
@@ -205,6 +226,20 @@ export default function DriverSchedule() {
                             {formatTime(slot.start_time)} – {formatTime(slot.end_time)}
                           </span>
                         </div>
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            checked={slot.is_active}
+                            onCheckedChange={v => handleToggle(slot.id, v)}
+                          />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            onClick={() => handleDelete(slot.id)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -212,6 +247,7 @@ export default function DriverSchedule() {
               );
             })}
 
+            {/* No slots message */}
             {(slots || []).length === 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
