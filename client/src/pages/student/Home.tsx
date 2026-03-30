@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockMeals, mockPickupHubs, cuisineTypes, dietaryTags } from '../../data/mockData';
 import type { Meal, FilterState, CuisineType, DietaryTag } from '../../types';
+import { BottomNav } from '@/components/BottomNav';
 
 function getDietaryEmoji(tag: DietaryTag): string {
   switch (tag) {
@@ -351,6 +352,7 @@ export default function Home() {
           </div>
         )}
       </main>
+      <BottomNav />
     </div>
   );
 }
