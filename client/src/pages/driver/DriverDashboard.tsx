@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useDriverStatus, useToggleDriverOnline, useDriverStats, useActiveBatch, useAvailableBatches, useAcceptBatch, useUpdateBatchStatus, DeliveryBatch } from '@/hooks/useDriver';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import DriverMap from '@/components/driver/DriverMap';
+import DriverMap from '@/pages/driver/DriverMap';
 
 const BATCH_STEPS = [
   { status: 'assigned', label: 'Accepted', icon: Package },
