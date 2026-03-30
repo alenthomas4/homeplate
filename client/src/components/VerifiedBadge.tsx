@@ -1,4 +1,4 @@
-Verifieimport { BadgeCheck } from 'lucide-react';
+import { BadgeCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface VerifiedBadgeProps {

@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from './ui
 import { useApp } from '../context/AppContext';
 import { cuisineTypes, dietaryTags, mockPickupHubs } from '../data/mockData';
 import type { CuisineType, DietaryTag } from '../types';
-import { cn } from '../../../server/src/lib/utils';
+import { cn } from '@/lib/utils';
 
 export function FilterSheet() {
   const { filters, setFilters, resetFilters } = useApp();

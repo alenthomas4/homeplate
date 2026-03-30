@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { motion } from 'framer-motion';
-import type { Meal } from '../../../server/src/types';
-import { cn } from '../../../server/src/lib/utils'
+import type { Meal } from '@/types';
+import { cn } from '@/lib/utils'
 
 interface MealCardProps {
   meal: Meal;
