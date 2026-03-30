@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { ChefHat } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { mockMeals, mockPickupHubs, cuisineTypes, dietaryTags } from '../../data/mockData';
 import type { FilterState, CuisineType, DietaryTag } from '../../types';
@@ -73,8 +74,10 @@ export default function Home() {
       <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <div className="flex items-center gap-2">
-            <span className="text-xl">🍽️</span>
-            <span className="font-serif text-lg font-bold text-stone-800">HomePlate</span>
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary">
+              <ChefHat className="w-8 h-8 text-primary-foreground" />
+            </div>
+            <span className="font-serif text-2xl font-bold text-stone-800 ml-1">HomePlate</span>
           </div>
 
           {/* Search */}
@@ -220,7 +223,7 @@ export default function Home() {
       <main className="mx-auto max-w-6xl px-4 py-8 pb-24">
         {/* Hero line */}
         <div className="mb-8">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-emerald-600">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-sage-dark">
             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()}
           </p>
           <h1 className="font-serif text-3xl font-bold text-stone-800">Today's meals</h1>

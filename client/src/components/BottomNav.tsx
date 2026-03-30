@@ -28,8 +28,8 @@ export function BottomNav() {
               <motion.div
                 className={cn(
                   'flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all',
-                  isActive 
-                    ? 'bg-sage text-sage-dark' 
+                  isActive
+                    ? 'bg-sage text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
                 whileTap={{ scale: 0.95 }}
