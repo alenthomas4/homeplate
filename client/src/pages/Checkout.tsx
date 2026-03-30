@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCreateOrder } from '../hooks/useOrders';
 import { supabase } from '../integrations/supabase/client';
 import { toast } from 'sonner';
-import { cn } from '../../../server/src/lib/utils';
+import { cn } from '@/lib/utils';
 import {
   AlertDialog,
   AlertDialogAction,

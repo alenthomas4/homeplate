@@ -28,15 +28,15 @@ export default function Auth() {
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
     const emailResult = emailSchema.safeParse(email);
-    if (!emailResult.success) newErrors.email = emailResult.error.errors[0].message;
+    if (!emailResult.success) newErrors.email = emailResult.error.issues[0].message;
 
     if (view === 'sign-in' || view === 'sign-up') {
       const passwordResult = passwordSchema.safeParse(password);
-      if (!passwordResult.success) newErrors.password = passwordResult.error.errors[0].message;
+      if (!passwordResult.success) newErrors.password = passwordResult.error.issues[0].message;
     }
     if (view === 'sign-up') {
       const nameResult = nameSchema.safeParse(fullName);
-      if (!nameResult.success) newErrors.fullName = nameResult.error.errors[0].message;
+      if (!nameResult.success) newErrors.fullName = nameResult.error.issues[0].message;
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;

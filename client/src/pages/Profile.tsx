@@ -5,7 +5,7 @@ import { User, LogOut, ChevronRight, Heart, MapPin, AlertCircle, Bell, Shield, S
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/context/AuthContext';
-import { RoleNav } from '@/components/RoleNav';
+import { BottomNav } from '@/components/BottomNav';
 import { usePickupHubs } from '@/hooks/usePickupHubs';
 import { useCookOrders } from '@/hooks/useOrders';
 import { supabase } from '@/integrations/supabase/client';
@@ -633,7 +633,7 @@ export default function Profile() {
         </DialogContent>
       </Dialog>
 
-      <RoleNav role={activeRole || 'student'} />
+      <BottomNav />
     </div>
   );
 }

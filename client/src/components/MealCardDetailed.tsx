@@ -26,7 +26,12 @@ export function MealCardDetailed({ meal, onClick }: MealCardDetailedProps) {
       onClick={onClick}
       className="group flex flex-col overflow-hidden rounded-2xl bg-white text-left shadow-sm ring-1 ring-stone-100 transition hover:shadow-md hover:-translate-y-0.5"
     >
-      <div className="relative flex h-44 w-full items-center justify-center overflow-hidden bg-[#c8d8c0]">
+      <div className="relative h-44 w-full overflow-hidden">
+        <img
+          src={meal.image}
+          alt={meal.name}
+          className="h-full w-full object-cover"
+        />
         {meal.preparedFresh && (
           <span className="absolute left-3 top-3 rounded-full bg-[#3a6b47] px-2.5 py-1 text-[10px] font-semibold text-white">
             Fresh today
