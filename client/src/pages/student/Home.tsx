@@ -1,106 +1,9 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mockMeals, mockPickupHubs, cuisineTypes, dietaryTags } from '../../data/mockData';
-import type { Meal, FilterState, CuisineType, DietaryTag } from '../../types';
+import type { FilterState, CuisineType, DietaryTag } from '../../types';
 import { BottomNav } from '@/components/BottomNav';
-
-function getDietaryEmoji(tag: DietaryTag): string {
-  switch (tag) {
-    case 'vegetarian':
-      return '🥦';
-    case 'vegan':
-      return '🌱';
-    case 'vegan-option':
-      return '🌿';
-    case 'halal':
-      return '☪️';
-    case 'kosher':
-      return '✡️';
-    case 'gluten-free':
-      return '🌾';
-    case 'dairy-free':
-      return '🥛';
-    case 'nut-free':
-      return '🥜';
-    default:
-      return '🍽️';
-  }
-}
-
-function MealCard({ meal, onClick }: { meal: Meal; onClick: () => void }) {
-  const totalSlots = meal.availableSlots.reduce((sum, s) => sum + s.available, 0);
-
-  return (
-    <button
-      onClick={onClick}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white text-left shadow-sm transition hover:shadow-md hover:-translate-y-0.5"
-    >
-      {/* Image */}
-      <div className="relative h-44 w-full overflow-hidden bg-stone-100">
-        <img
-          src={meal.image}
-          alt={meal.name}
-          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-        />
-        {meal.preparedFresh && (
-          <span className="absolute left-3 top-3 rounded-full bg-green-500/90 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
-            Fresh today
-          </span>
-        )}
-        <span className="absolute right-3 top-3 rounded-full bg-stone-900/75 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur-sm">
-          ${meal.price.toFixed(2)}
-        </span>
-      </div>
-
-      {/* Body */}
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-orange-500">
-            {meal.cuisine}
-          </p>
-          <h3 className="mt-0.5 font-serif text-base font-bold leading-tight text-stone-800">
-            {meal.name}
-          </h3>
-        </div>
-
-        <p className="line-clamp-2 text-xs leading-relaxed text-stone-500">
-          {meal.description}
-        </p>
-
-        {/* Cook */}
-        <div className="flex items-center gap-2">
-          <img
-            src={meal.cook.avatar}
-            alt={meal.cook.name}
-            className="h-6 w-6 rounded-full object-cover ring-1 ring-stone-200"
-          />
-          <span className="text-xs text-stone-600">{meal.cook.name}</span>
-          {meal.cook.isVerified && (
-            <span className="text-[10px] text-orange-500">⭐ {meal.cook.rating}</span>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="mt-auto flex items-center justify-between border-t border-stone-100 pt-2">
-          <div className="flex gap-1">
-            {meal.dietaryTags.slice(0, 3).map(tag => (
-              <span key={tag} title={tag} className="text-sm">
-                {getDietaryEmoji(tag)}
-              </span>
-            ))}
-          </div>
-          <span
-            className={`text-[10px] font-medium ${
-              totalSlots <= 3 ? 'text-red-500' : 'text-stone-400'
-            }`}
-          >
-            {totalSlots === 0 ? 'Sold out' : `${totalSlots} slots left`}
-          </span>
-        </div>
-      </div>
-    </button>
-  );
-}
+import { MealCardDetailed } from '@/components/MealCardDetailed';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -165,7 +68,7 @@ export default function Home() {
     filters.cuisines.length + filters.dietary.length + (filters.hub ? 1 : 0);
 
   return (
-    <div className="min-h-screen bg-amber-50/30">
+    <div className="min-h-screen bg-gradient-to-b from-[#e8f0e8] to-white">
       {/* Header */}
       <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
@@ -258,7 +161,7 @@ export default function Home() {
                             : 'border-stone-200 text-stone-600 hover:border-orange-200'
                         }`}
                     >
-                      {getDietaryEmoji(d)} {d}
+                      {d}
                     </button>
                   ))}
                 </div>
@@ -292,7 +195,7 @@ export default function Home() {
                             : 'border-stone-200 text-stone-600 hover:border-orange-200'
                         }`}
                     >
-                      📍 {hub.name}
+                      {hub.name}
                     </button>
                   ))}
                 </div>
@@ -314,12 +217,15 @@ export default function Home() {
       </header>
 
       {/* Main */}
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-4 py-8 pb-24">
         {/* Hero line */}
         <div className="mb-8">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-emerald-600">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()}
+          </p>
           <h1 className="font-serif text-3xl font-bold text-stone-800">Today's meals</h1>
           <p className="mt-1 text-sm text-stone-500">
-            {filtered.length} {filtered.length === 1 ? 'meal' : 'meals'} available
+            {filtered.length} home-cooked {filtered.length === 1 ? 'meal' : 'meals'} available near you
             {activeFilterCount > 0 && ' · filtered'}
           </p>
         </div>
@@ -343,7 +249,7 @@ export default function Home() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map(meal => (
-              <MealCard
+              <MealCardDetailed
                 key={meal.id}
                 meal={meal}
                 onClick={() => navigate(`/meals/${meal.id}`)}
