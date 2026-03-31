@@ -1,12 +1,12 @@
 import { Meal, Cook, Order, PickupHub, User, CuisineType, DietaryTag } from '@/types';
 
-// Import generated food images
-import enchiladasVerdesImg from '@/assets/meals/enchiladas-verdes.jpg';
-import paneerButterMasalaImg from '@/assets/meals/paneer-butter-masala.jpg';
-import kungPaoChickenImg from '@/assets/meals/kung-pao-chicken.jpg';
-import lambShawarmaImg from '@/assets/meals/lamb-shawarma.jpg';
-import vegetableBiryaniImg from '@/assets/meals/vegetable-biryani.jpg';
-import falafelWrapImg from '@/assets/meals/falafel-wrap.jpg';
+// Food images
+import enchiladasVerdesImg from '../assets/meals/enchiladas-verdes.jpg';
+import paneerButterMasalaImg from '../assets/meals/paneer-butter-masala.jpg';
+import kungPaoChickenImg from '../assets/meals/kung-pao-chicken.jpg';
+import lambShawarmaImg from '../assets/meals/lamb-shawarma.jpg';
+import vegetableBiryaniImg from '../assets/meals/vegetable-biryani.jpg';
+import falafelWrapImg from '../assets/meals/falafel-wrap.jpg';
 
 export const mockCooks: Cook[] = [
   {

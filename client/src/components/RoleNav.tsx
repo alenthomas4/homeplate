@@ -39,7 +39,7 @@ const roleNavItems: Record<AppRole, NavItem[]> = {
 };
 
 const roleActiveColors: Record<AppRole, string> = {
-  student: 'bg-sage text-sage-dark',
+  student: 'bg-primary/15 text-primary',
   cook: 'bg-clay text-clay-dark',
   driver: 'bg-secondary/20 text-secondary',
   admin: 'bg-primary/15 text-primary',

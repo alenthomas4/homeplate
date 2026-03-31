@@ -8,10 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cuisineTypes } from '@/data/mockData';
-
 import { Switch } from '@/components/ui/switch';
-import { cuisineTypes, dietaryTags } from '@/data/mockData';
-import { cn } from '@/lib/utils';
 
 const allergenOptions = ['dairy', 'nuts', 'peanuts', 'gluten', 'soy', 'sesame', 'eggs', 'shellfish', 'fish'];
 

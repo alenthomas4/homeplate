@@ -41,24 +41,24 @@ export function MealCardDetailed({ meal, onClick }: MealCardDetailedProps) {
 
       <div className="flex flex-1 flex-col gap-1.5 p-4">
         <div className="flex items-center justify-between">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-sage-dark">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             {meal.cuisine}
           </p>
-          <span className="text-sm font-bold text-forest">${meal.price.toFixed(2)}</span>
+          <span className="text-sm font-bold text-foreground">${meal.price.toFixed(2)}</span>
         </div>
 
-        <h3 className="font-serif text-base font-bold leading-snug text-forest">
+        <h3 className="font-serif text-base font-bold leading-snug text-foreground">
           {meal.name}
         </h3>
 
-        <p className="line-clamp-2 text-xs leading-relaxed text-sage-dark/70">
+        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
           {meal.description}
         </p>
 
         {meal.dietaryTags.length > 0 && (
           <div className="flex flex-wrap gap-1 pt-0.5">
             {meal.dietaryTags.slice(0, 3).map(tag => (
-              <span key={tag} className="rounded-full bg-sage/10 px-2 py-0.5 text-[10px] text-sage-dark">
+              <span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
                 {tag}
               </span>
             ))}
@@ -71,7 +71,7 @@ export function MealCardDetailed({ meal, onClick }: MealCardDetailedProps) {
               {getInitials(meal.cook.name)}
             </span>
             <div className="flex flex-col">
-              <span className="text-xs font-medium text-forest">{meal.cook.name}</span>
+              <span className="text-xs font-medium text-foreground">{meal.cook.name}</span>
               {meal.cook.isVerified && (
                 <span className="text-[10px] text-amber-500">★ {meal.cook.rating}</span>
               )}

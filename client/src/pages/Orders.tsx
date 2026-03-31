@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
-import { BottomNav } from '@/components/BottomNav';
+import { RoleNav } from '@/components/RoleNav';
 import { OrderCard } from '@/components/OrderCard';
 import { NotificationBell } from '@/components/NotificationBell';
 import { useStudentOrders } from '@/hooks/useOrders';
@@ -95,7 +95,7 @@ export default function Orders() {
         )}
       </main>
 
-      <BottomNav />
+      <RoleNav role="student" />
     </div>
   );
 }
