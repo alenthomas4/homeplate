@@ -31,6 +31,7 @@ export function OrderCard({ order, index = 0 }: OrderCardProps) {
     >
       <Link
         to={`/order/${order.id}`}
+        state={{ order }}
         className={cn(
           'block homeplate-card overflow-hidden transition-gentle hover:shadow-medium',
           isActive && 'ring-2 ring-primary/20'
