@@ -4,7 +4,7 @@ import { Mail, Lock, ArrowRight, ChefHat, Loader2, User, ArrowLeft, CheckCircle 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/context/AuthContext';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
 
@@ -23,7 +23,6 @@ export default function Auth() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [resetSent, setResetSent] = useState(false);
   const { signIn, signUp } = useAuth();
-  const { toast } = useToast();
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -51,22 +50,18 @@ export default function Auth() {
       const { error } = await signIn(email, password);
       setIsLoading(false);
       if (error) {
-        toast({
-          title: 'Login Failed',
+        toast.error('Login Failed', {
           description: error.message?.includes('Invalid login credentials')
             ? 'Invalid email or password. Please try again.'
             : error.message || 'An error occurred. Please try again.',
-          variant: 'destructive',
         });
       }
     } else if (view === 'sign-up') {
       const { error } = await signUp(email, password, fullName);
       setIsLoading(false);
       if (error) {
-        toast({
-          title: 'Sign Up Failed',
+        toast.error('Sign Up Failed', {
           description: error.message || 'An error occurred. Please try again.',
-          variant: 'destructive',
         });
       } else {
         setView('sign-up-success');
@@ -77,10 +72,8 @@ export default function Auth() {
       });
       setIsLoading(false);
       if (error) {
-        toast({
-          title: 'Error',
+        toast.error('Error', {
           description: error.message || 'Failed to send reset email.',
-          variant: 'destructive',
         });
       } else {
         setResetSent(true);

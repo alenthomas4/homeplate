@@ -32,5 +32,14 @@ test.describe('Auth sign-in flow', () => {
     await expect(page).not.toHaveURL(/\/auth/);
   });
 
+  test('stays on auth page when wrong password is entered', async ({ page }) => {
+    await page.getByRole('textbox', { name: 'Email' }).fill('student1@gmail.com');
+    await page.getByRole('textbox', { name: 'Password' }).fill('wrongpassword');
+    await page.getByRole('button', { name: 'Sign In' }).click();
+
+    // Should remain on /auth after a failed sign-in attempt
+    await expect(page).toHaveURL(/\/auth/);
+  });
+
   
 });

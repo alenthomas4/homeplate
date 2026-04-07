@@ -1,13 +1,18 @@
 import { useState, useMemo } from 'react';
 import { ChefHat, Search, SlidersHorizontal } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { mockMeals, mockPickupHubs, cuisineTypes, dietaryTags } from '../../data/mockData';
+import { cuisineTypes, dietaryTags } from '../../data/mockData';
 import type { FilterState, CuisineType, DietaryTag } from '../../types';
 import { RoleNav } from '@/components/RoleNav';
 import { MealCardDetailed } from '@/components/MealCardDetailed';
+import { useMeals } from '@/hooks/useMeals';
+import { usePickupHubs } from '@/hooks/usePickupHubs';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
   const navigate = useNavigate();
+  const { data: meals = [], isLoading } = useMeals();
+  const { data: pickupHubs = [] } = usePickupHubs();
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<FilterState>({
     cuisines: [],
@@ -36,7 +41,7 @@ export default function Home() {
   }
 
   const filtered = useMemo(() => {
-    return mockMeals.filter(meal => {
+    return meals.filter(meal => {
       if (
         search &&
         !meal.name.toLowerCase().includes(search.toLowerCase()) &&
@@ -185,7 +190,7 @@ export default function Home() {
                   >
                     All hubs
                   </button>
-                  {mockPickupHubs.map(hub => (
+                  {pickupHubs.map((hub: any) => (
                     <button
                       key={hub.id}
                       onClick={() => setFilters(prev => ({ ...prev, hub: hub.id }))}
@@ -232,7 +237,13 @@ export default function Home() {
         </div>
 
         {/* Grid */}
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-64 rounded-2xl" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white py-16 text-center">
             <span className="text-4xl">🍽️</span>
             <p className="font-serif text-lg font-bold text-stone-700">No meals found</p>
@@ -253,7 +264,7 @@ export default function Home() {
               <MealCardDetailed
                 key={meal.id}
                 meal={meal}
-                onClick={() => navigate(`/meals/${meal.id}`)}
+                onClick={() => navigate(`/meal/${meal.id}`)}
               />
             ))}
           </div>

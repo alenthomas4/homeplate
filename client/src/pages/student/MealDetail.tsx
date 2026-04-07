@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { mockMeals } from '../../data/mockData';
+import { useMealById } from '@/hooks/useMeals';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { TimeSlot, DietaryTag } from '../../types';
 
 const ALLERGEN_EMOJI: Record<string, string> = {
@@ -18,10 +19,21 @@ const ALLERGEN_EMOJI: Record<string, string> = {
 export default function MealDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const meal = mockMeals.find(m => m.id === id);
+  const { data: meal, isLoading } = useMealById(id);
 
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
   const [quantity, setQuantity] = useState(1);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-amber-50/30 p-4 space-y-4 max-w-4xl mx-auto">
+        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-8 w-2/3 rounded-xl" />
+        <Skeleton className="h-4 w-full rounded-xl" />
+        <Skeleton className="h-4 w-3/4 rounded-xl" />
+      </div>
+    );
+  }
 
   if (!meal) {
     return (

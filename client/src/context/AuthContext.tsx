@@ -106,6 +106,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const savedRole = localStorage.getItem('homeplate_active_role') as AppRole | null;
         if (savedRole && roleData.roles.includes(savedRole)) {
           setActiveRole(savedRole);
+        } else if (roleData.roles.length === 1) {
+          // Single-role user: auto-restore without forcing role-select
+          setActiveRole(roleData.roles[0]);
+          localStorage.setItem('homeplate_active_role', roleData.roles[0]);
         } else {
           setActiveRole(null);
         }
