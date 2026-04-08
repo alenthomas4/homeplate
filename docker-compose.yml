@@ -10,6 +10,28 @@ services:
     depends_on:
       - server
 
+  frontend2:
+    build:
+      context: ./client
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+    ports:
+      - "8081:80"
+    depends_on:
+      - server
+
+  frontend3:
+    build:
+      context: ./client
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+    ports:
+      - "8082:80"
+    depends_on:
+      - server
+
   server:
     build:
       context: ./server
