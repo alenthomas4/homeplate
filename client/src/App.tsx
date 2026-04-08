@@ -15,7 +15,7 @@ import OrderDetail from "./pages/student/OrderDetail";
 import Profile from "./pages/Profile";
 import CookDashboard from "./pages/cook/CookDashboard";
 import CookMenu from "./pages/cook/CookMenu";
-import MealForm from "./pages/cook/MealForm";
+import MealForm from "./pages/cook/Mealform";
 import CookOrders from "./pages/cook/CookOrders";
 import DriverDashboard from "./pages/driver/DriverDashboard";
 import DriverDeliveries from "./pages/driver/DriverDeliveries";
