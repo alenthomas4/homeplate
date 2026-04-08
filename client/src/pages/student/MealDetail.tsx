@@ -40,7 +40,7 @@ export default function MealDetail() {
       <div className="flex min-h-screen items-center justify-center bg-amber-50/30">
         <div className="text-center">
           <p className="text-4xl">🍽️</p>
-          <p className="mt-3 font-serif text-xl font-bold text-stone-700">Meal not found</p>
+          <p className="mt-3 text-xl font-bold text-stone-700">Meal not found</p>
           <button
             onClick={() => navigate('/')}
             className="mt-4 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700"
@@ -54,6 +54,8 @@ export default function MealDetail() {
 
   function handleOrder() {
     if (!selectedSlot) return;
+    const checkoutPayload = { meal, slot: selectedSlot, quantity };
+    sessionStorage.setItem('homeplate_checkout_payload', JSON.stringify(checkoutPayload));
     navigate('/checkout', { state: { meal, slot: selectedSlot, quantity } });
   }
 
@@ -93,7 +95,7 @@ export default function MealDetail() {
               <p className="text-xs font-semibold uppercase tracking-wider text-orange-500">
                 {meal.cuisine}
               </p>
-              <h1 className="mt-1 font-serif text-3xl font-bold text-stone-800">{meal.name}</h1>
+              <h1 className="mt-1 text-3xl font-bold text-stone-800">{meal.name}</h1>
               <p className="mt-3 text-sm leading-relaxed text-stone-600">{meal.description}</p>
               <p className="mt-2 text-xs text-stone-400">{meal.portionSize}</p>
             </div>
@@ -187,7 +189,7 @@ export default function MealDetail() {
           {/* Right column — order panel */}
           <div className="self-start lg:sticky lg:top-20">
             <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-              <p className="font-serif text-2xl font-bold text-stone-800">
+              <p className="text-2xl font-bold text-stone-800">
                 ${meal.price.toFixed(2)}
               </p>
               <p className="mt-0.5 text-xs text-stone-400">per portion</p>

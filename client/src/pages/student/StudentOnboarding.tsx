@@ -124,7 +124,7 @@ export default function StudentOnboarding() {
         {/* Logo */}
         <div className="mb-8 flex items-center gap-2">
           <span className="text-2xl">🍽️</span>
-          <span className="font-serif text-xl font-bold text-stone-800">HomePlate</span>
+          <span className="text-xl font-bold text-stone-800">HomePlate</span>
         </div>
 
         <div className="rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
@@ -133,7 +133,7 @@ export default function StudentOnboarding() {
           {step === 0 && (
             <div className="flex flex-col gap-5">
               <div>
-                <h2 className="font-serif text-2xl font-bold text-stone-800">
+                <h2 className="text-2xl font-bold text-stone-800">
                   Welcome, {data.full_name.split(' ')[0] || 'there'}! 👋
                 </h2>
                 <p className="mt-2 text-sm text-stone-500 leading-relaxed">
@@ -164,7 +164,7 @@ export default function StudentOnboarding() {
             <div className="flex flex-col gap-5">
               <div>
                 <StepIndicator current={1} total={3} />
-                <h2 className="mt-4 font-serif text-xl font-bold text-stone-800">Your profile</h2>
+                <h2 className="mt-4 text-xl font-bold text-stone-800">Your profile</h2>
                 <p className="mt-1 text-sm text-stone-500">Basic info so cooks and drivers can reach you.</p>
               </div>
               <div className="flex flex-col gap-4">
@@ -204,7 +204,7 @@ export default function StudentOnboarding() {
             <div className="flex flex-col gap-5">
               <div>
                 <StepIndicator current={2} total={3} />
-                <h2 className="mt-4 font-serif text-xl font-bold text-stone-800">Dietary preferences</h2>
+                <h2 className="mt-4 text-xl font-bold text-stone-800">Dietary preferences</h2>
                 <p className="mt-1 text-sm text-stone-500">Select all that apply — we'll highlight matching meals.</p>
               </div>
               <div>
@@ -249,7 +249,7 @@ export default function StudentOnboarding() {
             <div className="flex flex-col gap-5">
               <div>
                 <StepIndicator current={3} total={3} />
-                <h2 className="mt-4 font-serif text-xl font-bold text-stone-800">Favourite pickup hub</h2>
+                <h2 className="mt-4 text-xl font-bold text-stone-800">Favourite pickup hub</h2>
                 <p className="mt-1 text-sm text-stone-500">Choose your most convenient location. You can change this later.</p>
               </div>
               <div className="flex flex-col gap-2">
@@ -288,7 +288,7 @@ export default function StudentOnboarding() {
           {step === 4 && (
             <div className="flex flex-col items-center gap-4 py-4 text-center">
               <span className="text-5xl">🎉</span>
-              <h2 className="font-serif text-2xl font-bold text-stone-800">You're all set!</h2>
+              <h2 className="text-2xl font-bold text-stone-800">You're all set!</h2>
               <p className="text-sm text-stone-500 leading-relaxed max-w-xs">
                 Your profile is ready. Start browsing today's home-cooked meals from your campus community.
               </p>

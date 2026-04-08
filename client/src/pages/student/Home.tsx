@@ -82,7 +82,7 @@ export default function Home() {
             <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary flex-shrink-0">
               <ChefHat className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="font-serif text-xl font-bold text-foreground">HomePlate</span>
+            <span className="text-xl font-bold text-foreground">HomePlate</span>
           </div>
 
           {/* Search */}
@@ -229,7 +229,7 @@ export default function Home() {
           <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-sage-dark">
             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()}
           </p>
-          <h1 className="font-serif text-3xl font-bold text-foreground">Today's meals</h1>
+          <h1 className="text-3xl font-bold text-foreground">Today's meals</h1>
           <p className="mt-1 text-sm text-stone-500">
             {filtered.length} home-cooked {filtered.length === 1 ? 'meal' : 'meals'} available near you
             {activeFilterCount > 0 && ' · filtered'}
@@ -246,7 +246,7 @@ export default function Home() {
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white py-16 text-center">
             <span className="text-4xl">🍽️</span>
-            <p className="font-serif text-lg font-bold text-stone-700">No meals found</p>
+            <p className="text-lg font-bold text-stone-700">No meals found</p>
             <p className="text-sm text-stone-400">Try adjusting your search or filters.</p>
             <button
               onClick={() => {

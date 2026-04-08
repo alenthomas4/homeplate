@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CreditCard, Wallet, Banknote, Shield, Loader2, CheckCircle2 } from 'lucide-react';
@@ -33,16 +33,41 @@ export default function Checkout() {
   const { user } = useAuth();
   const createOrder = useCreateOrder();
 
-  const { meal, slot, quantity } = location.state || {};
+  const checkoutData = useMemo(() => {
+    const stateData = location.state as { meal?: any; slot?: any; quantity?: number } | null;
+    if (stateData?.meal && stateData?.slot && stateData?.quantity) {
+      sessionStorage.setItem('homeplate_checkout_payload', JSON.stringify(stateData));
+      return stateData;
+    }
+
+    const stored = sessionStorage.getItem('homeplate_checkout_payload');
+    if (!stored) return null;
+
+    try {
+      const parsed = JSON.parse(stored);
+      if (parsed?.meal && parsed?.slot && parsed?.quantity) return parsed;
+    } catch {
+      sessionStorage.removeItem('homeplate_checkout_payload');
+    }
+
+    return null;
+  }, [location.state]);
+
+  const meal = checkoutData?.meal;
+  const slot = checkoutData?.slot;
+  const quantity = checkoutData?.quantity;
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('card');
   const [isProcessing, setIsProcessing] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
-  if (!meal || !slot) {
-    navigate('/');
-    return null;
-  }
+  useEffect(() => {
+    if (!meal || !slot || !quantity) {
+      navigate('/', { replace: true });
+    }
+  }, [meal, slot, quantity, navigate]);
+
+  if (!meal || !slot || !quantity) return null;
 
   const subtotal = meal.price * quantity;
   const platformFee = Math.round(subtotal * 0.05 * 100) / 100;
@@ -55,6 +80,7 @@ export default function Checkout() {
 
   const handleConfirmExit = () => {
     setShowExitConfirm(false);
+    sessionStorage.removeItem('homeplate_checkout_payload');
     navigate(-1);
   };
 
@@ -97,6 +123,7 @@ export default function Checkout() {
             total,
           },
         });
+        sessionStorage.removeItem('homeplate_checkout_payload');
       } else {
         // Card/Wallet: send order details to Stripe, order is created AFTER payment in verify-payment
         const { data, error } = await supabase.functions.invoke('create-checkout', {
